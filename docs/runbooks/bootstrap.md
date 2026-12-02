@@ -128,8 +128,8 @@ read-write counterparts.
 Then create the two deployment **environments** the Worker's runtime secrets
 live in (Settings → Environments, or `gh api -X PUT
 repos/quarry-design-group/quarry.team/environments/<name>`): `staging`, and
-`production` with a deployment branch policy of **selected branches: `main`**,
-so nothing but `main` can deploy production.
+`production` with a deployment branch policy of **selected branches: `master`**,
+so nothing but `master` can deploy production.
 
 Create the repository **variable** `ENABLE_CODEQL=true` once code scanning
 is available on the repository (a public repository, or GitHub Advanced
@@ -178,7 +178,7 @@ contact/careers, invisible for grievances), and the WAF / rate-limit rulesets.
 bootstrapped out-of-band, not by this apply — see step 2.) The Worker itself
 is deployed by wrangler, not Terraform. The apply also writes both Turnstile
 secrets into the `staging` and `production` environments (step 5); applies
-run only from `main`.
+run only from `master`.
 
 The same workflow runs a drift check every Monday
 (`terraform plan -detailed-exitcode`); on a fresh repository it fails until
@@ -254,8 +254,8 @@ done
 ```
 
 A changed secret goes live with the next deploy of that environment: a push
-to `main`, or a manual Deploy Web run (`target: staging` from any branch,
-`staging-and-production` from `main`). Confirm a secret's presence on the
+to `master`, or a manual Deploy Web run (`target: staging` from any branch,
+`staging-and-production` from `master`). Confirm a secret's presence on the
 deployed version with `wrangler versions view <id>` (from `apps/web/`, with
 `--env staging` for staging; `wrangler deployments list` names the deployed
 version).
@@ -276,7 +276,7 @@ Set the repository **variable** `STAGING_DEPLOY_ENABLED=true`. From then on:
 - a manual run of **Deploy Web** (`target: staging`, the default) deploys the
   branch it runs on to staging, migrations included — the way to exercise a
   branch on `staging.quarry.team` before it merges; production deploys only
-  from `main`;
+  from `master`;
 - every PR touching the site gets an **ephemeral preview URL** posted as a PR
   comment (Worker version upload — no traffic promotion). A preview version
   carries the staging Worker's current secrets.
