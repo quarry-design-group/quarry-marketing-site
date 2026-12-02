@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0009-ci-cd-github-actions.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0009-ci-cd-github-actions.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0009-ci-cd-github-actions.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0009-ci-cd-github-actions.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0009-ci-cd-github-actions.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted; amended 2026-11-14 (E2E and Lighthouse sharded behind gate checks, see [Amendment](#amendment-2026-11-14-e2e-and-lighthouse-run-sharded-against-one-build))
@@ -21,7 +21,7 @@ The repo is a pnpm monorepo on GitHub (`quarry-design-group/quarry.team`). Deplo
 
 ## Decision
 
-CI/CD runs on **GitHub Actions** as two intentionally decoupled tracks: application deploys on push to `main`, and infrastructure reconciled through a reviewed, manually gated Terraform workflow.
+CI/CD runs on **GitHub Actions** as two intentionally decoupled tracks: application deploys on push to `master`, and infrastructure reconciled through a reviewed, manually gated Terraform workflow.
 
 ### Pipeline shape
 
@@ -34,14 +34,14 @@ CI/CD runs on **GitHub Actions** as two intentionally decoupled tracks: applicat
    - **the docs-site build** (`pnpm --filter @quarry/docs build`), after the docs-mirror drift check, so a change that breaks the Starlight build — a lockfile bump included — fails before merge and before the push-triggered docs deploy
    - **`terraform plan`** on PRs that touch `infra/` (no apply on PRs)
 2. **Preview deploy (PRs that touch the site or the docs).** The preview workflows are path-filtered. Each builds its app in Actions and uploads a **Worker version**; the version's preview URL is posted in a sticky PR comment so reviewers inspect the actual deployed result.
-3. **Deploy application (push to `main`).** A push to `main` that touches the site runs the Deploy Web workflow, which is path-filtered (`apps/web`, `packages/ui`, the lockfile, the workflow itself and the post-deploy smoke): `pnpm build`, then `wrangler deploy` ships the Astro site as a single Cloudflare Worker (static assets + the same-origin `/api/contact` and `/api/careers` routes) and applies any pending D1 migrations. Staging deploys on every push that touches the site, behind `STAGING_DEPLOY_ENABLED`; production runs the same job behind `DEPLOY_ENABLED`. Each deploy ships the Worker's runtime secrets from its GitHub environment with the new version. A manual run deploys any branch to staging (`target: staging`), so a change can be exercised on the staging Worker and database before it merges.
+3. **Deploy application (push to `master`).** A push to `master` that touches the site runs the Deploy Web workflow, which is path-filtered (`apps/web`, `packages/ui`, the lockfile, the workflow itself and the post-deploy smoke): `pnpm build`, then `wrangler deploy` ships the Astro site as a single Cloudflare Worker (static assets + the same-origin `/api/contact` and `/api/careers` routes) and applies any pending D1 migrations. Staging deploys on every push that touches the site, behind `STAGING_DEPLOY_ENABLED`; production runs the same job behind `DEPLOY_ENABLED`. Each deploy ships the Worker's runtime secrets from its GitHub environment with the new version. A manual run deploys any branch to staging (`target: staging`), so a change can be exercised on the staging Worker and database before it merges.
 4. **Reconcile infrastructure (manual, out of band).** `terraform apply` runs only by gated manual `workflow_dispatch` — never on push — backed by `terraform plan` on infra PRs and a weekly scheduled drift check. Infrastructure is reconciled deliberately, ahead of any deploy that depends on new resources.
 
 ### Gating
 
 - Required status checks (validate suite + budgets, named in the [bootstrap runbook](/runbooks/bootstrap/)) must pass before merge.
-- Deploys trigger on the push to `main` itself and run independently of that commit's CI run. Their correctness rests on branch protection requiring the CI checks before the merge, and on the post-deploy smoke with automatic rollback ([ADR 0018](/architecture/0018-dependency-update-policy/)).
-- Production deploys run only from `main`, behind `DEPLOY_ENABLED`, and the `production` environment's deployment branch policy admits only `main`. Staging deploys on every push to `main` that touches the site, behind `STAGING_DEPLOY_ENABLED`, and from any branch by manual run. `terraform apply` runs only by manual `workflow_dispatch` from `main`, never automatically — an unreviewed auto-apply could destroy stateful infrastructure.
+- Deploys trigger on the push to `master` itself and run independently of that commit's CI run. Their correctness rests on branch protection requiring the CI checks before the merge, and on the post-deploy smoke with automatic rollback ([ADR 0018](/architecture/0018-dependency-update-policy/)).
+- Production deploys run only from `master`, behind `DEPLOY_ENABLED`, and the `production` environment's deployment branch policy admits only `master`. Staging deploys on every push to `master` that touches the site, behind `STAGING_DEPLOY_ENABLED`, and from any branch by manual run. `terraform apply` runs only by manual `workflow_dispatch` from `master`, never automatically — an unreviewed auto-apply could destroy stateful infrastructure.
 - Secrets/credentials come from GitHub Actions encrypted secrets — repository secrets for CI, environment secrets for the Worker's runtime — never the repo ([ADR 0008](/architecture/0008-infrastructure-as-code-terraform/), `SECURITY.md`).
 
 ## Consequences
@@ -66,7 +66,7 @@ CI/CD runs on **GitHub Actions** as two intentionally decoupled tracks: applicat
 
 ## Amendment (2026-11-14): E2E and Lighthouse run sharded against one build
 
-**Context.** A CI run took about 19 minutes, and Lighthouse set that time: 17 URLs at three runs each ran one after another in one job for about 16 minutes, about 5 of them on `/team/`, whose WebGL globe keeps the main thread busy for about 100 seconds per run on a GPU-less runner. E2E ran its 166 tests in about 3 minutes on one Playwright worker. Each of the two jobs also rebuilt the site, about a minute each, although **Lint · Typecheck · Build · Test** had already built it and uploaded it as `web-dist`. Branch protection requires PRs to be up to date with `main` ([ADR 0018](/architecture/0018-dependency-update-policy/)), so CI time is paid again for every PR behind each merge.
+**Context.** A CI run took about 19 minutes, and Lighthouse set that time: 17 URLs at three runs each ran one after another in one job for about 16 minutes, about 5 of them on `/team/`, whose WebGL globe keeps the main thread busy for about 100 seconds per run on a GPU-less runner. E2E ran its 166 tests in about 3 minutes on one Playwright worker. Each of the two jobs also rebuilt the site, about a minute each, although **Lint · Typecheck · Build · Test** had already built it and uploaded it as `web-dist`. Branch protection requires PRs to be up to date with `master` ([ADR 0018](/architecture/0018-dependency-update-policy/)), so CI time is paid again for every PR behind each merge.
 
 **Decision.**
 

@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0001-record-architecture-decisions.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0001-record-architecture-decisions.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0001-record-architecture-decisions.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0001-record-architecture-decisions.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0001-record-architecture-decisions.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

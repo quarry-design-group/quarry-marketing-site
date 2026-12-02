@@ -9,7 +9,7 @@ sidebar:
 <!-- GENERATED from docs/adr/ — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored docs]
-These records are generated from [`docs/adr/`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr). Edit the ADRs there; this index is generated.
+These records are generated from [`docs/adr/`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr). Edit the ADRs there; this index is generated.
 :::
 
 The significant, hard-to-reverse decisions behind the next-gen quarry.team site, captured as records in a lightweight Nygard-style format (Context / Decision / Consequences / Alternatives). The ADR process is defined in [ADR 0001](/architecture/0001-record-architecture-decisions/).
