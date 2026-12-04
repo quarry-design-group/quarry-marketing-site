@@ -133,6 +133,65 @@ describe('rehypeStyleAttrsToClasses (no style="" under the strict CSP)', () => {
     const p = el('p', { style: 'font-family:\'Fira Code\', "Mono"' });
     expect(cssOf(run(root(p)))).toContain(`font-family:'Fira Code', "Mono"`);
   });
+
+  it('fails the build on unbalanced component values, which swallow the rules after them', () => {
+    const unbalanced = [
+      'line-height:var(--line-height',
+      'color:rgb(0 0 0',
+      'width:calc((1px + 2px) * 2',
+      'grid-template-columns:[a 1fr',
+      'width:calc(1px))',
+      'grid-area:a]',
+      'color:red)',
+      'width:min(1px, [a)]',
+      // A parenthesis inside a string does not close the function.
+      'content:var(--x, ")"',
+      'background:url(a.png',
+      'background:url(  "a.png"',
+      // An unquoted url() ends at its first ")"; the quote after it opens a string.
+      "background:url(a'b)c')",
+      'background:URL(a.png',
+    ];
+    for (const style of unbalanced) {
+      expect(() => run(root(el('span', { style }))), style).toThrow(/rehype-style-attrs/);
+    }
+  });
+
+  it('fails the build on a malformed declaration ahead of a valid rule instead of shipping both', () => {
+    // Unguarded, ".<malformed>{line-height:var(--line-height}.<valid>{color:…}"
+    // reads as one open var() to the end of the block, so the valid colour is
+    // lost (tests/e2e/style-attrs.spec.ts shows the accepted forms in Chromium).
+    const malformed = el('span', { style: 'line-height:var(--line-height' });
+    const valid = el('span', { style: 'color:#79C0FF' });
+    expect(() => run(root(el('pre', {}, [malformed, valid])))).toThrow(
+      /style="line-height:var\(--line-height"/,
+    );
+    // The valid rule alone moves as before.
+    const tree = run(root(el('pre', {}, [el('span', { style: 'color:#79C0FF' })])));
+    expect(cssOf(tree)).toBe(`.${styleScope('md-s', 'color:#79C0FF')}{color:#79C0FF}`);
+  });
+
+  it('accepts balanced functions, brackets, strings and url() tokens', () => {
+    const balanced = [
+      'line-height:var(--line-height, 1.5)',
+      'width:calc((1px + 2px) * 2)',
+      'grid-template-columns:[a] 1fr [b]',
+      'width:min(1px, var(--x, calc(2px)))',
+      'content:")"',
+      "content:'(['",
+      'content:var(--x, ")")',
+      'background:url(/a.png)',
+      'background:url( /a.png )',
+      'background:url("a)b.png")',
+      "background:url('a(b.png')",
+      // Not a url token: the function name only ends in "url".
+      'background:my-url(")")',
+    ];
+    for (const style of balanced) {
+      const tree = run(root(el('span', { style })));
+      expect(cssOf(tree), style).toBe(`.${styleScope('md-s', style)}{${style}}`);
+    }
+  });
 });
 
 /** WCAG relative luminance and contrast ratio of two `#rrggbb` colours. */

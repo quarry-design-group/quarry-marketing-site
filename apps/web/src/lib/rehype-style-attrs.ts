@@ -44,27 +44,70 @@ interface HastNode {
 }
 
 /**
- * Declarations that cannot move into a generated rule safely: braces and angle
- * brackets could end the rule or the `<style>` element, and a backslash, a
- * comment opener/closer or an unterminated string could swallow the rules
- * after it in the block.
+ * Declarations that cannot move into a generated rule safely. Every element's
+ * declarations share one block, so a declaration that is still open when its
+ * rule's `}` arrives carries into the rules after it. Braces and angle
+ * brackets could end the rule or the `<style>` element. A backslash could
+ * escape a delimiter or a quote, and a comment opener or closer could hide the
+ * rules after it. An unbalanced component value (see `isBalanced`) consumes
+ * the `}` and the rule after it. Rejecting backslashes outright leaves no
+ * escapes for the balance scan to read.
+ *
+ * An unsafe declaration fails the build instead of being dropped. Dropping it
+ * would lose its styling with no CSP violation and no `style=""` for the e2e
+ * gate to see, the silent failure this plugin exists to remove. The content
+ * and the rehype plugins that run before this one are both in the repository,
+ * so the error names the element and its declarations, and the fix belongs at
+ * the source.
  */
 const isUnsafe = (declarations: string): boolean =>
-  /[{}<>\\]|\/\*|\*\//.test(declarations) || hasUnterminatedString(declarations);
+  /[{}<>\\]|\/\*|\*\//.test(declarations) || !isBalanced(declarations);
 
-/** A quoted string left open at the end, or broken by a newline (CSS ends a
- *  string at either). Backslashes are already rejected, so no escapes. */
-const hasUnterminatedString = (declarations: string): boolean => {
-  let open: string | undefined;
-  for (const ch of declarations) {
-    if (open) {
-      if (ch === open) open = undefined;
-      else if (ch === '\n' || ch === '\r' || ch === '\f') return true;
-    } else if (ch === '"' || ch === "'") {
-      open = ch;
+const NEWLINE = /[\n\r\f]/;
+const WHITESPACE = /[ \t\n\r\f]/;
+/** A character that can continue a CSS identifier (CSS Syntax §4.2). */
+const isNameChar = (ch: string | undefined): boolean =>
+  ch !== undefined && /[\w-]|[^\x00-\x7f]/.test(ch);
+
+/**
+ * Whether the declarations are balanced CSS component values, read as the CSS
+ * tokenizer reads them (CSS Syntax §4.3): every `(` and `[` closed in order,
+ * every string closed on its own line, and no closer without its opener. An
+ * open function or block, such as `var(--x`, swallows the rule's `}` and the
+ * rule after it. An open string swallows the rest of the line, which is the
+ * whole block. An unquoted `url(` is one token that ends at the first `)`.
+ * Quotes and parentheses inside it are part of the token, so it is skipped as
+ * a unit, not scanned. Backslashes are rejected before this scan, so there are
+ * no escapes to read.
+ */
+const isBalanced = (declarations: string): boolean => {
+  const s = declarations;
+  const closers: string[] = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]!;
+    if (ch === '"' || ch === "'") {
+      const end = s.indexOf(ch, i + 1);
+      if (end === -1 || NEWLINE.test(s.slice(i + 1, end))) return false;
+      i = end;
+    } else if (ch === '(') {
+      let next = i + 1;
+      while (next < s.length && WHITESPACE.test(s[next]!)) next++;
+      const unquotedUrl =
+        /url$/i.test(s.slice(0, i)) && !isNameChar(s[i - 4]) && s[next] !== '"' && s[next] !== "'";
+      if (unquotedUrl) {
+        const end = s.indexOf(')', i + 1);
+        if (end === -1) return false;
+        i = end;
+      } else {
+        closers.push(')');
+      }
+    } else if (ch === '[') {
+      closers.push(']');
+    } else if (ch === ')' || ch === ']') {
+      if (closers.pop() !== ch) return false;
     }
   }
-  return open !== undefined;
+  return closers.length === 0;
 };
 
 /** Class prefix of the generated scope classes ("markdown style"). */
@@ -95,7 +138,7 @@ export function rehypeStyleAttrsToClasses() {
         if (declarations) {
           if (isUnsafe(declarations)) {
             throw new Error(
-              `rehype-style-attrs: <${node.tagName} style="${declarations}"> carries characters ({ } < > \\ /* or an unterminated string) that cannot move into a generated rule; remove the attribute from the content`,
+              `rehype-style-attrs: <${node.tagName} style="${declarations}"> cannot move into a generated rule: it carries { } < > \\ /* or */, or an unclosed or unmatched parenthesis, bracket or string that would swallow the rules after it; fix the content or the rehype plugin that wrote it`,
             );
           }
           const cls = styleScope(STYLE_ATTR_CLASS_PREFIX, declarations);

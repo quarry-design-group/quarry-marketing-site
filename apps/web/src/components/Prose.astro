@@ -18,6 +18,9 @@ const { class: cls } = Astro.props;
 </div>
 
 <style>
+  /* Tailwind's theme, for the @apply below; emits no CSS of its own. */
+  @reference '../styles/global.css';
+
   /* Residual: rendered markdown body — descendants aren't addressable as utilities. */
   /* Heading ladder: one type token per level above the text-lg body copy
      (title 4xl → h2 3xl → h3 2xl → h4 xl), with more space above a heading
@@ -73,12 +76,13 @@ const { class: cls } = Astro.props;
      colours, moved out of style="" into a hashed <style> block by
      src/lib/rehype-style-attrs.ts — ADR-0015); this frames the block in the
      reading column. The border keeps the block's edge visible where the
-     theme background sits close to the page's (the dark palette), as the
-     hero image's frame does. Never set color or background here or on code:
-     this scoped rule outranks the generated .md-s-* classes and would
-     override the theme. */
+     theme background sits close to the page's (the dark palette). It is the
+     blog hero image's frame, `border border-(--color-border)`, applied here
+     because the rendered pre cannot carry utility classes. Never set color or
+     background here or on code: this scoped rule outranks the generated
+     .md-s-* classes and would override the theme. */
   .prose :global(pre) {
-    border: 1px solid var(--color-border);
+    @apply border border-(--color-border);
     margin-block: var(--space-5);
     padding: var(--space-4) var(--space-5);
     border-radius: var(--radius-lg);
