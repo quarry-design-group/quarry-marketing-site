@@ -73,11 +73,6 @@
     ],
     "overrides": {
       "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
-    },
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-ch52-4w7c-c8xp"
-      ]
     }
   }
 }
