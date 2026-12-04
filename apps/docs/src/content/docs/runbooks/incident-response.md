@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/runbooks/incident-response.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/runbooks/incident-response.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/runbooks/incident-response.md). Edit there; this page is generated.
+Source of truth: [`docs/runbooks/incident-response.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/runbooks/incident-response.md). Edit there; this page is generated.
 :::
 
 A concise path for handling production incidents on `quarry.team`.

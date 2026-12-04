@@ -27,7 +27,7 @@ on:
   # them forever. The job's first step decides whether this PR needs a plan;
   # a PR that doesn't passes in seconds.
   pull_request:
-    branches: [main]
+    branches: [master]
   # Weekly drift detection: dashboard/wrangler-made changes diverge from the
   # Terraform definition silently; this fails (and notifies) on any diff.
   schedule:
@@ -182,7 +182,7 @@ jobs:
           code=$?
           set -e
           if [ "$STRICT" = true ] && [ "$code" -eq 2 ]; then
-            echo "::error::The plan is not empty. A Dependabot provider bump must plan No changes to merge on its own. Read the plan; if the diff is expected provider churn, merge by hand and dispatch apply from main (infra/README.md)."
+            echo "::error::The plan is not empty. A Dependabot provider bump must plan No changes to merge on its own. Read the plan; if the diff is expected provider churn, merge by hand and dispatch apply from master (infra/README.md)."
           fi
           exit "$code"
 
@@ -194,12 +194,12 @@ jobs:
         env:
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      # Applies reconcile the live account, so they run only from main: HCL on
+      # Applies reconcile the live account, so they run only from master: HCL on
       # an unmerged branch is plan-only.
-      - name: Refuse an apply off main
-        if: ${{ github.event.inputs.action == 'apply' && github.ref != 'refs/heads/main' }}
+      - name: Refuse an apply off master
+        if: ${{ github.event.inputs.action == 'apply' && github.ref != 'refs/heads/master' }}
         run: |
-          echo "::error::apply runs only from main (this run: $GITHUB_REF)"
+          echo "::error::apply runs only from master (this run: $GITHUB_REF)"
           exit 1
 
       - name: Terraform apply

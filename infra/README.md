@@ -103,7 +103,7 @@ this to `cloudflare_turnstile_widget`, see `modules/cloudflare-web/main.tf`),
 so its PR stops red. That is provider churn, not live drift. Read the plan in
 the PR's run; if the diff is the expected churn, merge the PR by hand (an
 admin can merge past the red check) and reconcile with one `apply` dispatch
-from `main`. Unrelated live drift fails the plan too, and the PR waits until
+from `master`. Unrelated live drift fails the plan too, and the PR waits until
 that drift is reconciled. To change a
 provider by hand: `terraform init -upgrade` in `infra/`, then `terraform
 providers lock -platform=linux_amd64 -platform=windows_amd64
@@ -267,7 +267,7 @@ cd apps/web
 wrangler d1 migrations apply marketing-site-form-submissions-staging --remote -c dist/server/wrangler.json
 wrangler deploy -c dist/server/wrangler.json
 
-# production (every push to main that touches the site, behind DEPLOY_ENABLED):
+# production (every push to master that touches the site, behind DEPLOY_ENABLED):
 SITE_URL=https://quarry.team pnpm --filter @quarry/web build
 cd apps/web
 wrangler d1 migrations apply marketing-site-form-submissions --remote -c dist/server/wrangler.json
@@ -338,7 +338,7 @@ ships a rotated secret; run Deploy Web after an apply that rotates one.
 
 The Worker's runtime secrets are **environment** secrets (`staging`, `production`),
 not repository secrets; the [Worker runtime secrets](#worker-runtime-secrets) table
-lists them. The `production` environment deploys only from `main`.
+lists them. The `production` environment deploys only from `master`.
 
 ### Dependabot secrets
 

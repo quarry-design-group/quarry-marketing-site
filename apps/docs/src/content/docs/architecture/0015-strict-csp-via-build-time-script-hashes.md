@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0015-strict-csp-via-build-time-script-hashes.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0015-strict-csp-via-build-time-script-hashes.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0015-strict-csp-via-build-time-script-hashes.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0015-strict-csp-via-build-time-script-hashes.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0015-strict-csp-via-build-time-script-hashes.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

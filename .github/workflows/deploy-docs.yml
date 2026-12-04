@@ -12,7 +12,7 @@ name: Deploy Docs (Cloudflare Worker)
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - 'apps/docs/**'
       # The site is generated from docs/ (apps/docs/scripts/sync-docs.mjs runs at
