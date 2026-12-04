@@ -80,10 +80,15 @@ for (const path of builtRoutes()) {
         w.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`),
       );
     });
-    await page.goto(path, { waitUntil: 'networkidle' });
-    const violations = await page.evaluate(
-      () => (window as typeof window & { __csp: string[] }).__csp,
-    );
+    let violations: string[];
+    try {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      violations = await page.evaluate(() => (window as typeof window & { __csp: string[] }).__csp);
+    } finally {
+      // A request still inside route.fetch() when the test ends (a late lazy
+      // image, say) would throw "Test ended" outside any test and fail the run.
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
     expect(violations, `${path} must have no CSP violations`).toEqual([]);
   });
 }
