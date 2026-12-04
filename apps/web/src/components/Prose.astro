@@ -72,10 +72,13 @@ const { class: cls } = Astro.props;
   /* Fenced code blocks. Shiki supplies the theme (background and token
      colours, moved out of style="" into a hashed <style> block by
      src/lib/rehype-style-attrs.ts — ADR-0015); this frames the block in the
-     reading column. Never set color or background here or on code: this
-     scoped rule outranks the generated .md-s-* classes and would override
-     the theme. */
+     reading column. The border keeps the block's edge visible where the
+     theme background sits close to the page's (the dark palette), as the
+     hero image's frame does. Never set color or background here or on code:
+     this scoped rule outranks the generated .md-s-* classes and would
+     override the theme. */
   .prose :global(pre) {
+    border: 1px solid var(--color-border);
     margin-block: var(--space-5);
     padding: var(--space-4) var(--space-5);
     border-radius: var(--radius-lg);
