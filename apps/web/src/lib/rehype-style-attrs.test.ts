@@ -119,6 +119,10 @@ describe('rehypeStyleAttrsToClasses (no style="" under the strict CSP)', () => {
       'color:red*/',
       "font-family:'Open",
       'content:"a',
+      // Even quote counts, but the double-quoted string never closes.
+      `content:'a"b' "c`,
+      // A newline ends a CSS string.
+      'content:"a\nb"',
     ];
     for (const style of unsafe) {
       expect(() => run(root(el('p', { style }))), style).toThrow(/rehype-style-attrs/);
@@ -211,7 +215,12 @@ describe('rehypeStyleAttrsToClasses in the MDX pipeline the site builds with', (
 
     // The theme survives: the <pre> background and the token colours, and every
     // token colour holds WCAG AA (4.5:1) on that background (AGENTS.md §7).
-    const bg = css.match(/background-color:(#[0-9a-fA-F]{6})/)?.[1];
+    // The <pre> background is the rule on the class the <pre> itself carries.
+    const preCls = code.match(/class: "astro-code[^"]*\b(md-s-[0-9a-z]+)"/)?.[1];
+    expect(preCls).toBeDefined();
+    const bg = css.match(
+      new RegExp(String.raw`\.${preCls}\{background-color:(#[0-9a-fA-F]{6})`),
+    )?.[1];
     expect(bg).toBeDefined();
     const colours = [...css.matchAll(/(?<!-)color:(#[0-9a-fA-F]{6})/g)].map((m) => m[1]!);
     expect(colours.length).toBeGreaterThan(5);

@@ -46,13 +46,26 @@ interface HastNode {
 /**
  * Declarations that cannot move into a generated rule safely: braces and angle
  * brackets could end the rule or the `<style>` element, and a backslash, a
- * comment opener/closer or an unbalanced quote could swallow the rules after
- * it in the block.
+ * comment opener/closer or an unterminated string could swallow the rules
+ * after it in the block.
  */
 const isUnsafe = (declarations: string): boolean =>
-  /[{}<>\\]|\/\*|\*\//.test(declarations) ||
-  (declarations.match(/'/g)?.length ?? 0) % 2 === 1 ||
-  (declarations.match(/"/g)?.length ?? 0) % 2 === 1;
+  /[{}<>\\]|\/\*|\*\//.test(declarations) || hasUnterminatedString(declarations);
+
+/** A quoted string left open at the end, or broken by a newline (CSS ends a
+ *  string at either). Backslashes are already rejected, so no escapes. */
+const hasUnterminatedString = (declarations: string): boolean => {
+  let open: string | undefined;
+  for (const ch of declarations) {
+    if (open) {
+      if (ch === open) open = undefined;
+      else if (ch === '\n' || ch === '\r' || ch === '\f') return true;
+    } else if (ch === '"' || ch === "'") {
+      open = ch;
+    }
+  }
+  return open !== undefined;
+};
 
 /** Class prefix of the generated scope classes ("markdown style"). */
 export const STYLE_ATTR_CLASS_PREFIX = 'md-s';
@@ -82,7 +95,7 @@ export function rehypeStyleAttrsToClasses() {
         if (declarations) {
           if (isUnsafe(declarations)) {
             throw new Error(
-              `rehype-style-attrs: <${node.tagName} style="${declarations}"> carries characters ({ } < > \\ /* or an unbalanced quote) that cannot move into a generated rule; remove the attribute from the content`,
+              `rehype-style-attrs: <${node.tagName} style="${declarations}"> carries characters ({ } < > \\ /* or an unterminated string) that cannot move into a generated rule; remove the attribute from the content`,
             );
           }
           const cls = styleScope(STYLE_ATTR_CLASS_PREFIX, declarations);
