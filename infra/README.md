@@ -320,11 +320,12 @@ The secrets name their repository through `github_repository` in
 rename it on GitHub **first**, then merge the PR that changes that default,
 then dispatch `apply` from `master`. The provider matches the new name to the
 repository ID held in state and updates the four secrets in place, with the
-same values. Planned or applied before the rename, the new name does not
-resolve and the provider plans a replacement instead: the apply deletes the
-secrets and then fails to recreate them. The weekly drift check fails between
-the merge and that apply. The deployed Worker keeps its current secrets
-throughout, so no Deploy Web run is needed afterwards.
+same values. It plans a replacement (delete, then create) only when state
+carries no repository ID or the new name resolves to a different repository,
+so confirm the plan shows the four secrets as `~ update in-place` and nothing
+to destroy before applying. The weekly drift check fails between the merge and
+that apply. The deployed Worker keeps its current secrets throughout, so no
+Deploy Web run is needed afterwards.
 
 `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_GRIEVANCES_SITE_KEY` are
 **build-time** vars (baked by Astro) — set them in the Deploy Web workflow from
