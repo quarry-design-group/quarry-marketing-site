@@ -49,8 +49,9 @@ describe('csp-runtime parity with the build injector', () => {
     const variants = `<script>a()</script ><script>b()</script
 ><script>c()</script\t\n bar><script>d()</script foo="bar"><SCRIPT>e()</SCRIPT>
 <script>f = "</scripts>"; g()</script>
+<script>h = "</script-x>"; s.indexOf('</script'); i('>')</script>
 <style>.a{}</style ><style>.b{}</style
-foo="bar"><STYLE>.c{}</STYLE>`;
+foo="bar"><STYLE>.c{}</STYLE><style>.d{content:"</style-x>"}</style>`;
     expect(inlineScripts(variants)).toEqual([
       'a()',
       'b()',
@@ -58,8 +59,9 @@ foo="bar"><STYLE>.c{}</STYLE>`;
       'd()',
       'e()',
       'f = "</scripts>"; g()',
+      `h = "</script-x>"; s.indexOf('</script'); i('>')`,
     ]);
-    expect(inlineStyles(variants)).toEqual(['.a{}', '.b{}', '.c{}']);
+    expect(inlineStyles(variants)).toEqual(['.a{}', '.b{}', '.c{}', '.d{content:"</style-x>"}']);
     const scripts = await Promise.all(inlineScripts(variants).map(cspHash));
     const styles = await Promise.all(inlineStyles(variants).map(cspHash));
     expect(new Set(scripts)).toEqual(collectScriptHashes(variants));

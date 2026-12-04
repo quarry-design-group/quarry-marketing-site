@@ -114,7 +114,7 @@ describe('design-token discipline', () => {
     const offenders: string[] = [];
 
     for (const { file, text } of sources) {
-      const markup = text.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, (s) =>
+      const markup = text.replace(/<script\b[\s\S]*?<\/script(?:[\t\n\f\r /][^>]*)?>/gi, (s) =>
         ' '.repeat(s.length),
       );
       for (const { value, index } of classValues(markup)) {

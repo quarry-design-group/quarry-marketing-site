@@ -29,7 +29,7 @@ export async function cspHash(text: string): Promise<string> {
  */
 export function inlineScripts(html: string): string[] {
   const out: string[] = [];
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script(?:[\t\n\f\r /][^>]*)?>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
     const [, attrs, body] = m;
@@ -49,7 +49,7 @@ export function inlineScripts(html: string): string[] {
 /** Text of every inline <style> element. */
 export function inlineStyles(html: string): string[] {
   const out: string[] = [];
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style\b[^>]*>/gi;
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style(?:[\t\n\f\r /][^>]*)?>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) out.push(m[1]);
   return out;

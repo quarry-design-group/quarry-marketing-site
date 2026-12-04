@@ -55,9 +55,16 @@ describe('collectScriptHashes (strict-CSP script-src pinning)', () => {
     expect([...collectScriptHashes('<sCrIpT>a()</ScRiPt>')]).toEqual([sha256('a()')]);
   });
 
-  it('does not end a script at a longer tag name such as </scripts>', () => {
-    const body = 'x = "</scripts>"; y()';
-    expect([...collectScriptHashes(`<script>${body}</script>`)]).toEqual([sha256(body)]);
+  it.each([
+    ['a longer tag name', 'x = "</scripts>"; y()'],
+    ['a hyphenated tag name', 'x = "</script-x>"; y()'],
+    ['a dotted tag name', 'x = "</script.x>"; y()'],
+    ['a bare </script followed by a quote', "s.indexOf('</script'); y('>')"],
+  ])('does not end a script at %s', (_, body) => {
+    // The tokenizer ends script data only at `</script` + whitespace, `/` or
+    // `>`; anything else is body text and stays inside the hash.
+    const html = `<script>${body}</script><script>b()</script>`;
+    expect(collectScriptHashes(html)).toEqual(new Set([sha256(body), sha256('b()')]));
   });
 
   it('accumulates into a shared sink across documents', () => {
@@ -86,6 +93,12 @@ describe('collectStyleHashes (strict-CSP style-src pinning)', () => {
   ])('ends a style element at an end tag with %s', (_, endTag) => {
     const html = `<style>.a{}${endTag}<style>.b{}</style>`;
     expect(collectStyleHashes(html)).toEqual(new Set([sha256('.a{}'), sha256('.b{}')]));
+  });
+
+  it('does not end a style element at a hyphenated tag name such as </style-x>', () => {
+    const body = '.a{content:"</style-x>"}';
+    const html = `<style>${body}</style><style>.b{}</style>`;
+    expect(collectStyleHashes(html)).toEqual(new Set([sha256(body), sha256('.b{}')]));
   });
 
   it('deduplicates identical style blocks across documents via a shared sink', () => {
