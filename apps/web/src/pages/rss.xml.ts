@@ -4,6 +4,20 @@ import { site } from '@/lib/site';
 import type { APIContext } from 'astro';
 
 /**
+ * Removes JSX/HTML tags, repeating until the string stops changing, so the
+ * result is tag-free by construction rather than by reasoning about what one
+ * pass leaves behind. `summaryHtml` still escapes any stray `<` afterwards.
+ */
+function stripTags(s: string): string {
+  let previous: string;
+  do {
+    previous = s;
+    s = s.replace(/<[^>]+>/g, '');
+  } while (s !== previous);
+  return s;
+}
+
+/**
  * Readable summary content for feed readers: the first few paragraphs of the
  * MDX body with markup stripped (MDX can't be rendered to HTML here without
  * pulling the whole component pipeline into the endpoint).
@@ -12,11 +26,11 @@ function summaryHtml(body: string | undefined): string | undefined {
   if (!body) return undefined;
   const esc = (s: string) =>
     s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const paragraphs = body
+  const text = body
     .replace(/^(import|export) .*$/gm, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links → text
-    .replace(/<[^>]+>/g, '') // JSX/HTML tags
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'); // links → text
+  const paragraphs = stripTags(text)
     .replace(/^#{1,6}\s+/gm, '') // heading markers
     .replace(/[*_`]/g, '')
     .split(/\r?\n\s*\r?\n/)

@@ -685,11 +685,14 @@ export const notionPageUrl = (id: string) => `https://www.notion.so/${id.replace
 
 // ───────────────────────────── email ──────────────────────────────────────
 
+/** HTML-escapes a value for element text or a double- or single-quoted attribute. */
 const esc = (s: unknown) =>
   String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 export const DEFAULT_FROM = 'Quarry Concerns <concerns@quarry.team>';
 export const DEFAULT_NOTIFY_TO = 'concerns@quarry.team';
