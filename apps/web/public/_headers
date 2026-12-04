@@ -14,7 +14,9 @@
 # runs under this policy (ADR-0019). The nonce never appears in this file or
 # in the built copy.
 # Style *attributes* would need CSP's 'unsafe-hashes' weakening — components
-# use generated per-instance style blocks instead (src/lib/style-scope.ts).
+# use generated per-instance style blocks instead (src/lib/style-scope.ts), and
+# markdown bodies move theirs (Shiki's code colours) into one generated block
+# per document (src/lib/rehype-style-attrs.ts).
 # Two static style hashes are pinned here rather than by the build: cobe 2.0.1
 # (the /team globe) injects a constant `:root{}` <style> at runtime for its
 # anchor-positioning feature, and its textContent re-writes pass through an

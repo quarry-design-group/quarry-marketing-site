@@ -2,10 +2,10 @@
 /**
  * Prose — the reading column for rendered MDX bodies: posts, cases, roles,
  * and policies. It owns the descendant rules for content the templates do not
- * author (headings, paragraphs, images, links, photo credits, pullquotes), so
- * every long-form template renders the same typography. The list rhythm sits
- * in global.css beside the base list-marker rules. Layout (width, margins,
- * text size) stays with the caller via `class`.
+ * author (headings, paragraphs, images, links, photo credits, pullquotes, code
+ * blocks), so every long-form template renders the same typography. The list
+ * rhythm sits in global.css beside the base list-marker rules. Layout (width,
+ * margins, text size) stays with the caller via `class`.
  */
 interface Props {
   class?: string;
@@ -68,6 +68,17 @@ const { class: cls } = Astro.props;
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  /* Fenced code blocks. Shiki supplies the theme (background and token
+     colours, moved out of style="" into a hashed <style> block by
+     src/lib/rehype-style-attrs.ts — ADR-0015); this frames the block in the
+     reading column. */
+  .prose :global(pre) {
+    margin-block: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    line-height: 1.7;
   }
   /* Blockquotes presented as pullquotes. */
   .prose :global(blockquote) {

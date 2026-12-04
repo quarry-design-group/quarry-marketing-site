@@ -8,6 +8,7 @@ import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import { FontaineTransform } from 'fontaine';
+import { rehypeStyleAttrsToClasses } from './src/lib/rehype-style-attrs.ts';
 
 const SITE = process.env.SITE_URL ?? 'https://quarry.team';
 
@@ -136,7 +137,10 @@ export default defineConfig({
   session: false,
   trailingSlash: 'never',
   markdown: {
-    processor: unified({ rehypePlugins: [rehypeImageCredits] }),
+    // rehypeStyleAttrsToClasses runs after the Shiki highlighter and moves its
+    // per-token style="" attributes (blocked by the strict CSP's style-src-attr)
+    // into one hashed <style> block per document — ADR-0015.
+    processor: unified({ rehypePlugins: [rehypeImageCredits, rehypeStyleAttrsToClasses] }),
   },
   build: {
     // 'always': every page's CSS ships inline in the HTML — measured at 74 KB

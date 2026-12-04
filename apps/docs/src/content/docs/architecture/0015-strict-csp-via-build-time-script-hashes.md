@@ -11,7 +11,7 @@ sidebar:
 Source of truth: [`docs/adr/0015-strict-csp-via-build-time-script-hashes.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0015-strict-csp-via-build-time-script-hashes.md). Edit there; this page is generated.
 :::
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-03 (markdown bodies and the all-routes gate, see [Amendment](#amendment-2026-12-03-markdown-bodies-carry-no-style-attributes-and-the-gate-sweeps-every-built-route))
 - **Date:** 2026-07-12
 - **Deciders:** Engineering, Security
 
@@ -132,8 +132,10 @@ build:
 The contract is enforced three ways: unit tests on the hash collectors
 (`src/lib/csp-hashes.test.ts`), the postbuild failure modes above, and a
 Playwright e2e spec (`tests/e2e/csp.spec.ts`) that applies the built header to
-every backbone route and asserts **zero CSP violations**, that the policy
-contains no `unsafe-*`, and that served HTML ships no `style=""` attributes.
+every route the build emits and asserts **zero CSP violations**, that the policy
+contains no `unsafe-*`, and that served HTML ships no `style=""` attributes
+(every backbone route at first; every built route since the
+[2026-12-03 amendment](#amendment-2026-12-03-markdown-bodies-carry-no-style-attributes-and-the-gate-sweeps-every-built-route)).
 
 ## Consequences
 
@@ -184,4 +186,17 @@ contains no `unsafe-*`, and that served HTML ships no `style=""` attributes.
 - **Patching cobe (pnpm patch) to remove its stylesheet injection.** Total, but
   adds patch-maintenance for a constant, harmless string; two documented
   static hashes achieve the same containment with less machinery.
+
+## Amendment (2026-12-03): markdown bodies carry no style attributes, and the gate sweeps every built route
+
+**Context.** The refactor above removed the style attributes components wrote, but not those the markdown pipeline writes. Astro's Shiki highlighter renders each fenced code block's theme as `style=""` attributes: the `<pre>` background and one colour per token span. `/blog/remove-wp-engine-plugins-wordpress`, the only post with fenced code, shipped 57 of them. The enforced policy blocked every one (`style-src-attr`), so the block rendered with no background and no syntax colours. The e2e gate missed it because it loaded the backbone routes only, and no backbone page has a code block.
+
+**Decision.**
+
+- **The markdown pipeline moves style attributes into a hashed block.** A rehype plugin, `src/lib/rehype-style-attrs.ts`, runs after the highlighter (MDX applies user rehype plugins after Shiki) and gives each element's declarations a deterministic scope class from `style-scope.ts`. It writes the rules into one `<style>` element per document, placed before the content it styles, and the postbuild injector hashes that element like any other inline style. Identical declarations share one rule, and identical documents produce an identical block, so the CSP hash is stable across builds. A declaration containing `{`, `}`, `<` or `>` fails the build instead of being moved. `Prose` frames the block (padding, radius, spacing, `--text-sm`) from tokens; the theme colours stay Shiki's.
+- **The e2e gate covers every built route.** `tests/e2e/csp.spec.ts` loads each HTML page under `dist/client` as its own test under its family's policy, and checks every one for `style=""`, not only the backbone (`builtRoutes()` in `tests/e2e/routes.ts`). A post, case study, position or policy is under the contract as soon as it builds.
+
+**Consequences.** Fenced code renders with its theme under the unchanged policy: no `unsafe-*` and no `'unsafe-hashes'`. A post with code blocks adds one style hash to its route family's rule; the injector's 2000-character line check still guards the family. The per-route sweep adds about 150 short tests across the two browser projects (about 45 seconds locally); they parallelize across workers and E2E shards. A future markdown feature that writes style attributes is converted automatically, and anything else that does is caught by the sweep before merge.
+
+**Alternatives considered.** _`'unsafe-hashes'` for the token colours:_ rejected for the same reason as above. _Prism (`syntaxHighlight: 'prism'`), which emits classes only:_ needs a hand-maintained token theme stylesheet and changes the look; moving Shiki's own output keeps its theme exactly. _Shiki's CSS-variables theme or `defaultColor: false`:_ both still emit a `style=""` per token. _A Shiki transformer instead of a rehype plugin:_ it sees one block at a time, so it would emit one style element and one CSP hash per block instead of one per document, and it would not cover style attributes from other markdown sources. _A build-output scan instead of the e2e sweep:_ it catches only the attributes, not other violations such as a missing hash, and the e2e spec already holds this contract ([ADR 0012](/architecture/0012-testing-strategy/)).
 

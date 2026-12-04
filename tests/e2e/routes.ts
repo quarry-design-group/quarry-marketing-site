@@ -1,8 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PAGES_DIR = fileURLToPath(new URL('../../apps/web/src/pages', import.meta.url));
+const CLIENT_DIR = fileURLToPath(new URL('../../apps/web/dist/client', import.meta.url));
 
 /** Top-level entries that exist but are not indexable backbone pages.
  *  `search` is rendered on demand — it never exists in dist/client, so the
@@ -28,4 +29,30 @@ export const backboneRoutes = (): string[] => {
     }
   }
   return [...routes].sort();
+};
+
+/**
+ * Every route the static build emits: each HTML page under dist/client
+ * (`index.html` → /, `foo/index.html` → /foo, `404.html` → /404), so every
+ * post, case study, position and policy is under the contract the moment it
+ * builds, not only the backbone. Routes rendered on demand by the Worker never
+ * exist in dist/client; the `worker` project exercises those. Throws when the
+ * build is missing, because an empty list would pass vacuously.
+ */
+export const builtRoutes = (): string[] => {
+  if (!existsSync(CLIENT_DIR)) {
+    throw new Error(`no build at ${CLIENT_DIR}: run \`pnpm --filter @quarry/web build\` first`);
+  }
+  const walk = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
+    );
+  return walk(CLIENT_DIR)
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => {
+      const rel = relative(CLIENT_DIR, file).split(sep).join('/');
+      if (rel === 'index.html') return '/';
+      return `/${rel.replace(/\/index\.html$/, '').replace(/\.html$/, '')}`;
+    })
+    .sort();
 };

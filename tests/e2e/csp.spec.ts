@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { backboneRoutes } from './routes';
+import { builtRoutes } from './routes';
 
 /**
  * Strict-CSP contract (ADR-0015): the shipped Content-Security-Policy carries
@@ -16,7 +16,10 @@ import { backboneRoutes } from './routes';
  * that catches a new inline script/style landing without its hash, a style=""
  * attribute sneaking back in (those need CSP's 'unsafe-hashes'), a dependency
  * (e.g. cobe's runtime stylesheet) changing what it injects, or a family's
- * rule going missing.
+ * rule going missing. It sweeps every route the build emits, not only the
+ * backbone: content renders through the same templates, but a post can carry
+ * markup no other page has (a highlighted code block, raw HTML), and the
+ * families carry their own hashes.
  */
 const HEADERS_FILE = fileURLToPath(new URL('../../apps/web/dist/client/_headers', import.meta.url));
 
@@ -59,38 +62,36 @@ test('every built policy is strict: hash-pinned, no unsafe-*, no leftover tokens
   }
 });
 
-test('every backbone route renders violation-free under its enforced CSP', async ({ page }) => {
-  const rules = parseCsp();
-  let policy = '';
-  await page.route('**/*', async (route) => {
-    const res = await route.fetch();
-    const isHtml = (res.headers()['content-type'] ?? '').includes('text/html');
-    await route.fulfill({
-      response: res,
-      headers: isHtml ? { ...res.headers(), 'content-security-policy': policy } : res.headers(),
+for (const path of builtRoutes()) {
+  test(`${path} renders violation-free under its enforced CSP`, async ({ page }) => {
+    const policy = cspFor(parseCsp(), path);
+    await page.route('**/*', async (route) => {
+      const res = await route.fetch();
+      const isHtml = (res.headers()['content-type'] ?? '').includes('text/html');
+      await route.fulfill({
+        response: res,
+        headers: isHtml ? { ...res.headers(), 'content-security-policy': policy } : res.headers(),
+      });
     });
-  });
-  await page.addInitScript(() => {
-    const w = window as typeof window & { __csp: string[] };
-    w.__csp = [];
-    document.addEventListener('securitypolicyviolation', (e) =>
-      w.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`),
-    );
-  });
-  for (const path of backboneRoutes()) {
-    policy = cspFor(rules, path);
+    await page.addInitScript(() => {
+      const w = window as typeof window & { __csp: string[] };
+      w.__csp = [];
+      document.addEventListener('securitypolicyviolation', (e) =>
+        w.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`),
+      );
+    });
     await page.goto(path, { waitUntil: 'networkidle' });
     const violations = await page.evaluate(
       () => (window as typeof window & { __csp: string[] }).__csp,
     );
     expect(violations, `${path} must have no CSP violations`).toEqual([]);
-  }
-});
+  });
+}
 
 test('served HTML ships no style attributes (they would need unsafe-hashes)', async ({
   request,
 }) => {
-  for (const path of backboneRoutes()) {
+  for (const path of builtRoutes()) {
     const html = await (await request.get(path)).text();
     expect(html.includes(' style="'), `${path} must not ship style="" attributes`).toBe(false);
   }

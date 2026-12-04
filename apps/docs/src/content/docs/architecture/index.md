@@ -30,7 +30,7 @@ The significant, hard-to-reverse decisions behind the next-gen quarry.team site,
 | 0012 | [Testing strategy](/architecture/0012-testing-strategy/) | Accepted |
 | 0013 | [Pre-cutover staging environment and per-PR preview deployments](/architecture/0013-pre-cutover-staging-and-pr-previews/) | Accepted |
 | 0014 | [Forms and the data tier on Cloudflare (D1 + Worker)](/architecture/0014-forms-and-data-tier-on-cloudflare-d1/) | Accepted |
-| 0015 | [A strict, hash-pinned Content-Security-Policy](/architecture/0015-strict-csp-via-build-time-script-hashes/) | Accepted |
+| 0015 | [A strict, hash-pinned Content-Security-Policy](/architecture/0015-strict-csp-via-build-time-script-hashes/) | Accepted; amended 2026-12-03 (markdown bodies and the all-routes gate, see [Amendment](/architecture/0015-strict-csp-via-build-time-script-hashes/#amendment-2026-12-03-markdown-bodies-carry-no-style-attributes-and-the-gate-sweeps-every-built-route)) |
 | 0016 | [A `/policies` section for governance documents](/architecture/0016-policies-section-and-collection/) | Accepted |
 | 0017 | [Stakeholder grievance intake: on-demand routes, quarantine over rejection, D1 with a Notion mirror](/architecture/0017-stakeholder-grievance-intake/) | Accepted |
 | 0018 | [Dependency update policy: grouped, cooled-down Dependabot with tiered auto-merge and post-deploy rollback](/architecture/0018-dependency-update-policy/) | Accepted; §1 and the `platform` tier superseded by [ADR 0020](/architecture/0020-platform-updates-move-as-one-reviewed-unit/); amended 2026-10-25 (Terraform PRs must plan clean, see [Amendment](/architecture/0018-dependency-update-policy/#amendment-2026-10-25-terraform-provider-bumps-must-plan-clean)) |
