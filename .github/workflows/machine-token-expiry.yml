@@ -39,7 +39,7 @@ jobs:
       matrix:
         include:
           - token: DEPENDABOT_NUDGE_TOKEN
-            purpose: lets the Dependabot auto-merge workflow post `@dependabot rebase` on armed PRs that are behind `main` (ADR 0018)
+            purpose: lets the Dependabot auto-merge workflow post `@dependabot rebase` on armed PRs that are behind `master` (ADR 0018)
             permission: 'Pull requests: Read and write'
             workflow: dependabot-automerge.yml
     concurrency:
@@ -120,7 +120,7 @@ jobs:
           cat > body.md <<EOF
           $lede
 
-          The secret holds a \`quarry-ci-cd\` machine account fine-grained token (only this repository, permission **$PERMISSION**), which $PURPOSE. Mint the replacement as described in [the bootstrap runbook](https://github.com/$REPO/blob/main/docs/runbooks/bootstrap.md#1-create-the-repository-secrets), store the token and its expiry in Passbolt next to the account, then update the repository secret:
+          The secret holds a \`quarry-ci-cd\` machine account fine-grained token (only this repository, permission **$PERMISSION**), which $PURPOSE. Mint the replacement as described in [the bootstrap runbook](https://github.com/$REPO/blob/master/docs/runbooks/bootstrap.md#1-create-the-repository-secrets), store the token and its expiry in Passbolt next to the account, then update the repository secret:
 
               gh secret set $TOKEN_NAME --repo $REPO
 

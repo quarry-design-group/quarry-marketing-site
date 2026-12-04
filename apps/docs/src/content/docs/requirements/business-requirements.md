@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/brd/business-requirements.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/brd/business-requirements.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/brd/business-requirements.md). Edit there; this page is generated.
+Source of truth: [`docs/brd/business-requirements.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/brd/business-requirements.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

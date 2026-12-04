@@ -4,7 +4,7 @@ name: Deploy Web (Cloudflare Worker)
 # deploys it as a Cloudflare Worker with Static Assets via wrangler, then
 # applies any pending D1 migrations. Two environments (ADR-0013):
 #
-#   staging    — staging.quarry.team. Every push to main that touches the
+#   staging    — staging.quarry.team. Every push to master that touches the
 #                site (the `paths` filter below) deploys here while
 #                STAGING_DEPLOY_ENABLED=true.
 #   production — quarry.team/www. The same pushes deploy here while
@@ -29,14 +29,14 @@ name: Deploy Web (Cloudflare Worker)
 # map; apps/web/src/lib/worker-secrets-map.test.ts fails CI when the code reads
 # a WORKER_* name the map lacks.
 #
-# Triggers: a push to main deploys staging, then production. A manual run
+# Triggers: a push to master deploys staging, then production. A manual run
 # deploys staging from any branch (`target: staging`, the default) — the way
 # to exercise a branch on staging.quarry.team before it merges; production
-# deploys only from main (`target: staging-and-production`).
+# deploys only from master (`target: staging-and-production`).
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - 'apps/web/**'
       - 'packages/ui/**'
@@ -49,7 +49,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'staging (any branch) or staging-and-production (main only)'
+        description: 'staging (any branch) or staging-and-production (master only)'
         required: true
         default: staging
         type: choice
@@ -79,7 +79,7 @@ jobs:
       name: staging
       url: https://staging.quarry.team
     # One staging deploy at a time across branches: a branch dispatch and a
-    # push to main queue, so migrations and deploys never interleave.
+    # push to master queue, so migrations and deploys never interleave.
     concurrency:
       group: deploy-web-staging
       cancel-in-progress: false
@@ -148,14 +148,14 @@ jobs:
   deploy-production:
     name: Deploy production (quarry.team)
     runs-on: ubuntu-latest
-    # Production deploys on every push to main that touches the site, behind
+    # Production deploys on every push to master that touches the site, behind
     # the repo variable DEPLOY_ENABLED=true (the emergency stop; bootstrap §9);
     # the apex/www custom-domain routes attach to this Worker on deploy. Only
-    # main deploys production: a push, or a manual run with
+    # master deploys production: a push, or a manual run with
     # `target: staging-and-production`. The production environment's
-    # deployment branch policy (main only) enforces the same rule.
+    # deployment branch policy (master only) enforces the same rule.
     if: >-
-      ${{ vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      ${{ vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/master' &&
           (github.event_name == 'push' || inputs.target == 'staging-and-production') }}
     environment:
       name: production
@@ -281,7 +281,7 @@ jobs:
             state="**No automatic rollback happened** (no prior version recorded, or the rollback itself failed) — production may be serving the bad build. Roll back by hand: \`wrangler rollback\` per docs/runbooks/deploy.md."
           fi
           gh issue create --repo "$REPO" \
-            --title "Post-deploy smoke failed on main @ ${GITHUB_SHA::7}" \
+            --title "Post-deploy smoke failed on master @ ${GITHUB_SHA::7}" \
             --label incident \
             --body "$(printf '%s\n\n%s\n\n%s' \
               "The production smoke suite (tests/e2e/production.spec.ts) failed after deploying \`$GITHUB_SHA\`. Run: $RUN_URL" \

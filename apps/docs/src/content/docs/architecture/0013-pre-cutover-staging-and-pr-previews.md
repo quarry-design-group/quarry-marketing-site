@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0013-pre-cutover-staging-and-pr-previews.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0013-pre-cutover-staging-and-pr-previews.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0013-pre-cutover-staging-and-pr-previews.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0013-pre-cutover-staging-and-pr-previews.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0013-pre-cutover-staging-and-pr-previews.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted
@@ -37,7 +37,7 @@ to wait for launch.
 1. **A `staging` Worker environment** (`[env.staging]` in `wrangler.toml`)
    deploys as `quarry-web-staging` on **`staging.quarry.team`** with its own
    D1 database (`marketing-site-form-submissions-staging`), so test
-   submissions never touch production data. Every push to `main` that
+   submissions never touch production data. Every push to `master` that
    touches the site deploys staging once the repo variable
    `STAGING_DEPLOY_ENABLED=true` is set — independent of (and well before) the
    production `DEPLOY_ENABLED` gate.
