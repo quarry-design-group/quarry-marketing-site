@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/runbooks/data-retention.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/runbooks/data-retention.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/runbooks/data-retention.md). Edit there; this page is generated.
+Source of truth: [`docs/runbooks/data-retention.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/runbooks/data-retention.md). Edit there; this page is generated.
 :::
 
 The personal data the site collects, where it lives, how long it is kept, and

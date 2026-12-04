@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0017-stakeholder-grievance-intake.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0017-stakeholder-grievance-intake.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0017-stakeholder-grievance-intake.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0017-stakeholder-grievance-intake.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/adr/0017-stakeholder-grievance-intake.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

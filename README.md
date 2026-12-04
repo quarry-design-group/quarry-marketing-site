@@ -6,7 +6,7 @@
 
 _Your external, in-house product team._
 
-[![CI](https://github.com/quarry-design-group/quarry.team/actions/workflows/ci.yml/badge.svg)](https://github.com/quarry-design-group/quarry.team/actions/workflows/ci.yml)
+[![CI](https://github.com/quarry-design-group/quarry-marketing-site/actions/workflows/ci.yml/badge.svg)](https://github.com/quarry-design-group/quarry-marketing-site/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-source--available-1f2933)](LICENSE)
 [![Made by Quarry](https://img.shields.io/badge/made%20by-Quarry-0C53C7)](https://quarry.team)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE)](docs/adr/0002-frontend-framework-astro.md)
@@ -54,7 +54,7 @@ Visitor ──► Cloudflare Worker + Static Assets (static site, WAF, Web Analy
 
 ## Monorepo layout
 
-pnpm-workspace monorepo (`quarry-design-group/quarry.team`):
+pnpm-workspace monorepo (`quarry-design-group/quarry-marketing-site`):
 
 ```
 apps/

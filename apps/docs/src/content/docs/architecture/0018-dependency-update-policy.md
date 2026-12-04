@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0018-dependency-update-policy.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0018-dependency-update-policy.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0018-dependency-update-policy.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0018-dependency-update-policy.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/adr/0018-dependency-update-policy.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted; §1 and the `platform` tier superseded by [ADR 0020](/architecture/0020-platform-updates-move-as-one-reviewed-unit/); amended 2026-10-25 (Terraform PRs must plan clean, see [Amendment](#amendment-2026-10-25-terraform-provider-bumps-must-plan-clean))

@@ -6,7 +6,7 @@
 
 ## Context
 
-The repo is a pnpm monorepo on GitHub (`quarry-design-group/quarry.team`). Deploying the site depends on Cloudflare infrastructure (single provider, [ADR 0008](0008-infrastructure-as-code-terraform.md)) being provisioned and current, but that infrastructure changes rarely and holds stateful resources — a D1 form_submissions database, R2 buckets — that an unreviewed apply must never destroy. We need quality gates that protect the craft bar (types, lint, tests, a11y, performance budgets), per-PR previews so reviewers see real output, fast application deploys on merge, and infrastructure changes that are reviewed and applied deliberately rather than on every push.
+The repo is a pnpm monorepo on GitHub (`quarry-design-group/quarry-marketing-site`). Deploying the site depends on Cloudflare infrastructure (single provider, [ADR 0008](0008-infrastructure-as-code-terraform.md)) being provisioned and current, but that infrastructure changes rarely and holds stateful resources — a D1 form_submissions database, R2 buckets — that an unreviewed apply must never destroy. We need quality gates that protect the craft bar (types, lint, tests, a11y, performance budgets), per-PR previews so reviewers see real output, fast application deploys on merge, and infrastructure changes that are reviewed and applied deliberately rather than on every push.
 
 ## Decision
 

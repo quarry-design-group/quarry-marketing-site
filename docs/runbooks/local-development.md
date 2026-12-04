@@ -6,7 +6,7 @@ Get the next-gen `quarry.team` running locally.
 
 - **Node.js** — use the version pinned in `.nvmrc` (`24`, the current LTS line). `engines` requires `node >= 22.23.4`. With nvm: `nvm use`.
 - **pnpm** — this repo pins `pnpm@10.14.0` via `packageManager` (Corepack will honor it). `engines` requires `pnpm >= 9`. Enable Corepack with `corepack enable` if needed.
-- **Git**, and a clone of `quarry-design-group/quarry.team`.
+- **Git**, and a clone of `quarry-design-group/quarry-marketing-site`.
 
 ## First-time setup
 

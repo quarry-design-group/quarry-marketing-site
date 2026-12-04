@@ -127,7 +127,7 @@ read-write counterparts.
 
 Then create the two deployment **environments** the Worker's runtime secrets
 live in (Settings → Environments, or `gh api -X PUT
-repos/quarry-design-group/quarry.team/environments/<name>`): `staging`, and
+repos/quarry-design-group/quarry-marketing-site/environments/<name>`): `staging`, and
 `production` with a deployment branch policy of **selected branches: `main`**,
 so nothing but `main` can deploy production.
 

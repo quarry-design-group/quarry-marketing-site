@@ -8,14 +8,14 @@ sidebar:
 <!-- GENERATED from docs/runbooks/bootstrap.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/runbooks/bootstrap.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/runbooks/bootstrap.md). Edit there; this page is generated.
+Source of truth: [`docs/runbooks/bootstrap.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/runbooks/bootstrap.md). Edit there; this page is generated.
 :::
 
 How to stand up the entire `quarry.team` stack from nothing — a fresh Cloudflare
 account and a fresh GitHub repository — to a verified production cutover. Each step links to the document that owns its detail;
 this runbook is the ordered recipe.
 
-Related: [`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md) (Terraform, token scopes,
+Related: [`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md) (Terraform, token scopes,
 CI secrets) · [deploy runbook](/runbooks/deploy/) (pipeline, environments, rollback) ·
 [ADR 0013](/architecture/0013-pre-cutover-staging-and-pr-previews/) (staging-first
 cutover model).
@@ -56,14 +56,14 @@ cutover model).
   floor matches `infra/versions.tf` — it is required for the native S3-backend
   lockfile locking (`use_lockfile`, `infra/backend.tf`) that the R2 state bucket
   relies on; 1.6–1.9 reject the argument and fail `terraform init`. See
-  [`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md).
+  [`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md).
 
 ## 1. Create the repository secrets
 
 In GitHub → Settings → Secrets and variables → Actions, create the **secrets**:
 
 - `CLOUDFLARE_API_TOKEN` — scoped exactly as listed in the
-  [bootstrap section of `infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md#bootstrap-one-time-before-the-first-init):
+  [bootstrap section of `infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md#bootstrap-one-time-before-the-first-init):
   - **Zone (quarry.team only):** Zone Read, DNS Write, Workers Routes Write,
     Zone WAF Write, Access: Apps and Policies Write (staging
     ZTNA), Dynamic URL Redirects Write (www→apex canonical-host rule), Transform
@@ -112,7 +112,7 @@ the end of the installation's settings URL); neither is secret.
 Then the **Dependabot secrets** (Settings → Secrets and variables →
 Dependabot). A run Dependabot triggers sees only these, and the Infra workflow
 plans every Dependabot infra PR with them before it may merge
-([`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md#dependabot-secrets)). Use the same
+([`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md#dependabot-secrets)). Use the same
 names as the Actions secrets, with **read-only** values:
 
 - `CLOUDFLARE_API_TOKEN` — a **separate** token with the same zone and account
@@ -138,7 +138,7 @@ read-write counterparts.
 
 Then create the two deployment **environments** the Worker's runtime secrets
 live in (Settings → Environments, or `gh api -X PUT
-repos/quarry-design-group/quarry.team/environments/<name>`): `staging`, and
+repos/quarry-design-group/quarry-marketing-site/environments/<name>`): `staging`, and
 `production` with a deployment branch policy of **selected branches: `main`**,
 so nothing but `main` can deploy production.
 
@@ -167,7 +167,7 @@ gh label create hold                 --color B60205 --description "Blocks Depend
 templates apply them), and Dependabot creates `dependencies` on its first PR.
 
 The full secrets and variables tables live in
-[`infra/README.md` → CI secrets & variables](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md#ci-secrets--variables).
+[`infra/README.md` → CI secrets & variables](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md#ci-secrets--variables).
 
 ## 2. Bootstrap the Terraform state bucket (one-time)
 
@@ -177,7 +177,7 @@ Create the remote-state bucket before the first `terraform init`:
 wrangler r2 bucket create quarry-tf-state
 ```
 
-Detail (token creation, backend config): [`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md).
+Detail (token creation, backend config): [`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md).
 
 ## 3. Provision the infrastructure
 
@@ -209,7 +209,7 @@ there into `apps/web/wrangler.toml`:
 
 (Reading these with `terraform output -raw <name>` locally works only after you
 initialize the R2 state backend — `terraform init` with the backend config in
-[`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md) — because step 3 provisions through
+[`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md) — because step 3 provisions through
 CI, which holds the state; there is no local state to read.)
 
 Also fill the grievance-log identifiers in `[vars]` / `[env.staging.vars]`:
@@ -234,7 +234,7 @@ on the Worker; nothing is deleted.
 
 **Adding a Worker secret:** read it in code as `WORKER_<NAME>`, add one line
 `WORKER_<NAME>: ${{ secrets.WORKER_<NAME> }}` to the map, add its row to the
-[infra README table](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md#worker-runtime-secrets), and set it
+[infra README table](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md#worker-runtime-secrets), and set it
 in both environments (below). `apps/web/src/lib/worker-secrets-map.test.ts`
 fails CI when the code reads a name the map lacks, when a map entry reads a
 secret of another name, or when the table and the map disagree.
@@ -328,7 +328,7 @@ Use the staging period to verify the stack end to end before cutover:
 - Web Analytics: in the Cloudflare dashboard, enable **Web Analytics →
   automatic injection** for the `quarry.team` zone. It is the one
   dashboard-managed setting (see
-  [`infra/README.md`](https://github.com/quarry-design-group/quarry.team/blob/main/infra/README.md#what-this-provisions)); the site's
+  [`infra/README.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/infra/README.md#what-this-provisions)); the site's
   CSP already allows the injected beacon.
 - The full checklists live in the [deploy runbook](/runbooks/deploy/) (pre-deploy and
   post-deploy verification).

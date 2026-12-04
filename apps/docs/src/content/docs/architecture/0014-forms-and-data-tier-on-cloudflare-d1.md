@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0014-forms-and-data-tier-on-cloudflare-d1.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0014-forms-and-data-tier-on-cloudflare-d1.md`](https://github.com/quarry-design-group/quarry.team/blob/main/docs/adr/0014-forms-and-data-tier-on-cloudflare-d1.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0014-forms-and-data-tier-on-cloudflare-d1.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/adr/0014-forms-and-data-tier-on-cloudflare-d1.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted
