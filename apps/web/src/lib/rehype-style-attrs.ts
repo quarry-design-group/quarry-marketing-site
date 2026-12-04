@@ -49,7 +49,7 @@ interface HastNode {
  * rule's `}` arrives carries into the rules after it. Braces and angle
  * brackets could end the rule or the `<style>` element. A backslash could
  * escape a delimiter or a quote, and a comment opener or closer could hide the
- * rules after it. An unbalanced component value (see `isBalanced`) consumes
+ * rules after it. An unclosed component value (see `isBalanced`) consumes
  * the `}` and the rule after it. Rejecting backslashes outright leaves no
  * escapes for the balance scan to read.
  *
@@ -67,17 +67,23 @@ const NEWLINE = /[\n\r\f]/;
 const WHITESPACE = /[ \t\n\r\f]/;
 /** A character that can continue a CSS identifier (CSS Syntax §4.2). */
 const isNameChar = (ch: string | undefined): boolean =>
-  ch !== undefined && /[\w-]|[^\x00-\x7f]/.test(ch);
+  ch !== undefined && (/[\w-]/.test(ch) || ch.charCodeAt(0) >= 0x80);
 
 /**
- * Whether the declarations are balanced CSS component values, read as the CSS
- * tokenizer reads them (CSS Syntax §4.3): every `(` and `[` closed in order,
- * every string closed on its own line, and no closer without its opener. An
+ * Whether the declarations are balanced CSS component values, judged
+ * conservatively against the CSS tokenizer (CSS Syntax §4.3). Every `(` and
+ * `[` must close in order, and every string must close on its own line. An
  * open function or block, such as `var(--x`, swallows the rule's `}` and the
  * rule after it. An open string swallows the rest of the line, which is the
- * whole block. An unquoted `url(` is one token that ends at the first `)`.
- * Quotes and parentheses inside it are part of the token, so it is skipped as
- * a unit, not scanned. Backslashes are rejected before this scan, so there are
+ * whole block. A closer without its opener swallows nothing, but it is
+ * rejected too, to stay on the safe side.
+ *
+ * The browser can read `url(` two ways. After a name boundary it is an
+ * unquoted url token that ends at the first `)`. After `#`, `@` or a NUL
+ * (which becomes a name character) it is an ordinary function or block whose
+ * contents are scanned. So unquoted url contents may hold no quote,
+ * parenthesis or bracket, and both readings then close at the same `)` with
+ * nothing left open. Backslashes are rejected before this scan, so there are
  * no escapes to read.
  */
 const isBalanced = (declarations: string): boolean => {
@@ -96,7 +102,7 @@ const isBalanced = (declarations: string): boolean => {
         /url$/i.test(s.slice(0, i)) && !isNameChar(s[i - 4]) && s[next] !== '"' && s[next] !== "'";
       if (unquotedUrl) {
         const end = s.indexOf(')', i + 1);
-        if (end === -1) return false;
+        if (end === -1 || /["'(\[\]]/.test(s.slice(i + 1, end))) return false;
         i = end;
       } else {
         closers.push(')');
@@ -138,7 +144,7 @@ export function rehypeStyleAttrsToClasses() {
         if (declarations) {
           if (isUnsafe(declarations)) {
             throw new Error(
-              `rehype-style-attrs: <${node.tagName} style="${declarations}"> cannot move into a generated rule: it carries { } < > \\ /* or */, or an unclosed or unmatched parenthesis, bracket or string that would swallow the rules after it; fix the content or the rehype plugin that wrote it`,
+              `rehype-style-attrs: <${node.tagName} style="${declarations}"> cannot move into a generated rule: it carries { } < > \\ /* or */, or an unclosed parenthesis, bracket or string that would swallow the rules after it (a stray closer, or a quote, parenthesis or bracket inside an unquoted url(), is rejected too); fix the content or the rehype plugin that wrote it`,
             );
           }
           const cls = styleScope(STYLE_ATTR_CLASS_PREFIX, declarations);

@@ -18,7 +18,8 @@ const { class: cls } = Astro.props;
 </div>
 
 <style>
-  /* Tailwind's theme, for the @apply below; emits no CSS of its own. */
+  /* Tailwind's theme for the @apply below. @reference emits nothing; the
+     @apply brings its own @property for the border style. */
   @reference '../styles/global.css';
 
   /* Residual: rendered markdown body — descendants aren't addressable as utilities. */
