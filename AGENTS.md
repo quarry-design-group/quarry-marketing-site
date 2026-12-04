@@ -13,14 +13,14 @@ fast, accessible, correct, and _documented_. Stale docs are a defect.
 
 ## 1. Prime directives
 
-1. **Work on a branch; open a PR; never push to `main` directly.** `main` is
+1. **Work on a branch; open a PR; never push to `master` directly.** `master` is
    protected and ships via the pipeline. Every change is a focused PR that passes
    the full gate (§4) and CI before a **squash** merge (linear history — one signed,
    conventional commit per PR; the signed-commits ruleset rejects rebase merges, so
    the PR title becomes the commit subject). Mirrors [`CONTRIBUTING.md`](CONTRIBUTING.md).
 2. **Decide significant or hard-to-reverse changes _with the maintainer_ first.**
    Architecture, dependencies, data model, infra, workflows — propose and agree
-   before building. Don't cowboy; don't churn the design in `main`'s history.
+   before building. Don't cowboy; don't churn the design in `master`'s history.
 3. **Keep the sidecars in sync (§3).** A code/behavior/decision change that lands
    without its doc update is incomplete. This is the #1 reason this file exists.
 4. **Never hand-edit generated artifacts (§5).**
@@ -123,7 +123,7 @@ If you changed the API/submission logic, the `apps/web` Vitest suite (incl. `src
 Open the PR and **watch its checks to green** (`gh run watch`). Then — before merging —
 **request a smoke test from the maintainer and wait for their explicit go-ahead**; green CI
 alone is not merge authorization unless the maintainer has waived the smoke test for that
-change. Only squash-merge a green, maintainer-approved PR. A red `main` is a
+change. Only squash-merge a green, maintainer-approved PR. A red `master` is a
 stop-the-line event — fix forward immediately.
 
 ---

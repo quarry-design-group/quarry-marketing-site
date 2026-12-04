@@ -15,7 +15,7 @@ name: Preview Docs (PR)
 
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
     paths:
       - 'apps/docs/**'
       # The site is generated from docs/ at build, so preview docs/ edits too.

@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/runbooks/content-editing.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/runbooks/content-editing.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/runbooks/content-editing.md). Edit there; this page is generated.
+Source of truth: [`docs/runbooks/content-editing.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/runbooks/content-editing.md). Edit there; this page is generated.
 :::
 
 How to author and edit case studies and blog posts. Content is git-based ([ADR 0004](/architecture/0004-git-based-content-collections/)); there is no CMS server and no external content API. Authoring today is done by editing MDX directly (Path A); a git-CMS UI for non-developers is **planned but not yet built** (Path B). Field-level reference: [`../guides/content-authoring.md`](/guides/content-authoring/).

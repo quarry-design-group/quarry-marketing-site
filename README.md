@@ -103,7 +103,7 @@ Full setup and troubleshooting: [`docs/runbooks/local-development.md`](docs/runb
 
 ## Deployment
 
-Deployment runs on two independently triggered tracks. **On every PR**, CI runs the quality gates; a PR that touches the site or the docs also gets an ephemeral Cloudflare Workers preview. **On a push to `main` that touches the site**, `wrangler deploy` publishes the Worker + static assets (behind the `STAGING_DEPLOY_ENABLED` / `DEPLOY_ENABLED` gate variables) and applies any pending D1 migrations. **Infrastructure** is reconciled separately: `terraform plan` on infra PRs, a weekly drift check, and a gated manual `terraform apply` over the Cloudflare config plane (zone, D1, R2, Turnstile, WAF/rate-limit — cache headers are not Terraform-managed; see ADR-0008). See [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md).
+Deployment runs on two independently triggered tracks. **On every PR**, CI runs the quality gates; a PR that touches the site or the docs also gets an ephemeral Cloudflare Workers preview. **On a push to `master` that touches the site**, `wrangler deploy` publishes the Worker + static assets (behind the `STAGING_DEPLOY_ENABLED` / `DEPLOY_ENABLED` gate variables) and applies any pending D1 migrations. **Infrastructure** is reconciled separately: `terraform plan` on infra PRs, a weekly drift check, and a gated manual `terraform apply` over the Cloudflare config plane (zone, D1, R2, Turnstile, WAF/rate-limit — cache headers are not Terraform-managed; see ADR-0008). See [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md).
 
 ## Documentation
 

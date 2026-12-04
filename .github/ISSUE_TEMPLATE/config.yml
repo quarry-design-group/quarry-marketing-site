@@ -3,7 +3,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/quarry-design-group/quarry-marketing-site/blob/main/SECURITY.md
+    url: https://github.com/quarry-design-group/quarry-marketing-site/blob/master/SECURITY.md
     about: Do NOT open a public issue for vulnerabilities — follow the disclosure process (security@quarry.team).
   - name: Questions & inquiries
     url: https://quarry.team/contact

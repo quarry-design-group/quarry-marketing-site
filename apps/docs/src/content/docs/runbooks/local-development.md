@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/runbooks/local-development.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/runbooks/local-development.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/runbooks/local-development.md). Edit there; this page is generated.
+Source of truth: [`docs/runbooks/local-development.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/runbooks/local-development.md). Edit there; this page is generated.
 :::
 
 Get the next-gen `quarry.team` running locally.
@@ -77,7 +77,7 @@ pnpm --filter @quarry/web build      # the adapter build (and the CSP hash injec
 
 This mirrors the core CI validate gates ([ADR 0009](/architecture/0009-ci-cd-github-actions/)) and saves a round trip.
 
-CI shards the two long suites. To reproduce one shard against a local build, pass the same split: `pnpm test:e2e --shard=1/2` for Playwright, and `LIGHTHOUSE_SHARD=1/3 pnpm dlx @lhci/cli@0.15.1 autorun` for Lighthouse (unset, it runs every URL). The shard counts are the `shard` matrices in `.github/workflows/ci.yml`. See [`../../CONTRIBUTING.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/CONTRIBUTING.md) for branch and commit conventions.
+CI shards the two long suites. To reproduce one shard against a local build, pass the same split: `pnpm test:e2e --shard=1/2` for Playwright, and `LIGHTHOUSE_SHARD=1/3 pnpm dlx @lhci/cli@0.15.1 autorun` for Lighthouse (unset, it runs every URL). The shard counts are the `shard` matrices in `.github/workflows/ci.yml`. See [`../../CONTRIBUTING.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/CONTRIBUTING.md) for branch and commit conventions.
 
 ## Troubleshooting
 

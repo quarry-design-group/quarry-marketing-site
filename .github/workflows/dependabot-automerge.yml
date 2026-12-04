@@ -15,18 +15,18 @@ name: Dependabot auto-merge
 #
 # `hold` on any Dependabot PR blocks arming at every tier.
 #
-# Branch protection requires PRs to be up to date, so anything merged to main
+# Branch protection requires PRs to be up to date, so anything merged to master
 # puts every other Dependabot PR behind; the `nudge` job asks Dependabot to
 # rebase the ones that are armed, which keeps the train moving without an
 # operator. It runs on two triggers, and needs both:
 #
-#   on push    — a merge to main (including one Dependabot PR merging) puts the
+#   on push    — a merge to master (including one Dependabot PR merging) puts the
 #                others behind, and this rebases them immediately, so a queue of
 #                armed PRs drains in one cascade instead of one per day.
 #   on schedule— nothing outside Dependabot has to happen for the train to move.
 #                A PR armed by the nightly `bake` is usually already BEHIND, and
 #                without this it would sit until something unrelated landed on
-#                main. Ordered after `bake` so a PR armed in this very run is
+#                master. Ordered after `bake` so a PR armed in this very run is
 #                nudged in the same run rather than 24 hours later.
 #
 # The nudge comments as the `quarry-ci-cd` machine account (secret
@@ -41,7 +41,7 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   push:
-    branches: [main]
+    branches: [master]
   schedule:
     - cron: '23 14 * * *' # daily; `bake` arms PRs that have soaked, then
     #                       `nudge` rebases whatever is armed and behind
@@ -150,7 +150,7 @@ jobs:
               done
 
   nudge:
-    name: Rebase armed PRs that are behind main
+    name: Rebase armed PRs that are behind master
     # `needs: bake` orders this after arming on the scheduled path. On push,
     # `bake` is skipped, and a skipped dependency would skip this job too —
     # hence `!cancelled()`, which lets it run whether `bake` succeeded, was
@@ -162,7 +162,7 @@ jobs:
           || github.event_name == 'schedule'
           || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    # One nudge at a time: back-to-back pushes to main queue behind the running
+    # One nudge at a time: back-to-back pushes to master queue behind the running
     # job, so each run sees the previous run's comments.
     concurrency:
       group: dependabot-nudge
@@ -187,7 +187,7 @@ jobs:
             echo "state=ok" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Ask Dependabot to rebase armed PRs that are behind main
+      - name: Ask Dependabot to rebase armed PRs that are behind master
         if: steps.token.outputs.state != 'invalid'
         env:
           GH_TOKEN: ${{ secrets.DEPENDABOT_NUDGE_TOKEN }}

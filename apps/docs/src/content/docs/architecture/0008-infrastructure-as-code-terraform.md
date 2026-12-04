@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0008-infrastructure-as-code-terraform.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0008-infrastructure-as-code-terraform.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/main/docs/adr/0008-infrastructure-as-code-terraform.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0008-infrastructure-as-code-terraform.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/adr/0008-infrastructure-as-code-terraform.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted
@@ -27,7 +27,7 @@ All infrastructure is defined as **Terraform** in the `infra/` workspace: **one 
 - **State backend:** **Cloudflare R2** via its S3-compatible API (an `s3` backend pointed at R2). State stays inside infrastructure we already own; no extra state SaaS.
 - **Environments:** production and staging share the root configuration and its state. Staging is co-provisioned inside the shared `cloudflare-web` module next to its production counterparts: the staging D1 database, the `staging_noindex` response-header ruleset, and the staging Access application and policy ([ADR 0013](/architecture/0013-pre-cutover-staging-and-pr-previews/)). One plan reviews both environments.
 - **Secrets:** never committed. GitHub is the one inventory: provider credentials are repository secrets, and the Worker's runtime secrets are **environment secrets** (`staging`, `production`) that every deploy delivers with the Worker version (`wrangler deploy --secrets-file`; revised 2026-09-28). Secrets Terraform generates (the Turnstile widget secrets) are written into both environments as `github_actions_environment_secret` resources; the provider encrypts each value client-side, and plans read only metadata. Like every sensitive attribute, they are stored in state (R2). Terraform variables are marked `sensitive`.
-- **Execution:** Terraform runs in CI ([ADR 0009](/architecture/0009-ci-cd-github-actions/)) — `plan` on pull requests for review, a weekly scheduled drift check, and `apply` only by deliberate manual `workflow_dispatch` from `main`. Application deploys (`wrangler deploy`) run independently on push to `main`; infrastructure is reconciled deliberately rather than on every merge, so an unreviewed plan can never destroy stateful resources.
+- **Execution:** Terraform runs in CI ([ADR 0009](/architecture/0009-ci-cd-github-actions/)) — `plan` on pull requests for review, a weekly scheduled drift check, and `apply` only by deliberate manual `workflow_dispatch` from `master`. Application deploys (`wrangler deploy`) run independently on push to `master`; infrastructure is reconciled deliberately rather than on every merge, so an unreviewed plan can never destroy stateful resources.
 
 ## Consequences
 

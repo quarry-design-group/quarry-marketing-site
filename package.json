@@ -42,22 +42,22 @@
     "generate:og": "node scripts/generate-og.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^24",
     "astro-eslint-parser": "^3.2.0",
-    "eslint": "^10.14.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint": "^10.15.0",
+    "eslint-plugin-astro": "^3.2.2",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "prettier": "^3.9.10",
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "sharp": "^0.35.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.73.0"
   },
   "lint-staged": {
     "*.{js,ts,mjs,cjs,astro}": "eslint --fix",
@@ -72,12 +72,7 @@
       "workerd"
     ],
     "overrides": {
-      "undici@>=7.18.0 <7.30.1": ">=7.30.1 <8"
-    },
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-ch52-4w7c-c8xp"
-      ]
+      "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
     }
   }
 }

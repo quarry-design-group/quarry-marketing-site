@@ -103,7 +103,7 @@ this to `cloudflare_turnstile_widget`, see `modules/cloudflare-web/main.tf`),
 so its PR stops red. That is provider churn, not live drift. Read the plan in
 the PR's run; if the diff is the expected churn, merge the PR by hand (an
 admin can merge past the red check) and reconcile with one `apply` dispatch
-from `main`. Unrelated live drift fails the plan too, and the PR waits until
+from `master`. Unrelated live drift fails the plan too, and the PR waits until
 that drift is reconciled. To change a
 provider by hand: `terraform init -upgrade` in `infra/`, then `terraform
 providers lock -platform=linux_amd64 -platform=windows_amd64
@@ -267,7 +267,7 @@ cd apps/web
 wrangler d1 migrations apply marketing-site-form-submissions-staging --remote -c dist/server/wrangler.json
 wrangler deploy -c dist/server/wrangler.json
 
-# production (every push to main that touches the site, behind DEPLOY_ENABLED):
+# production (every push to master that touches the site, behind DEPLOY_ENABLED):
 SITE_URL=https://quarry.team pnpm --filter @quarry/web build
 cd apps/web
 wrangler d1 migrations apply marketing-site-form-submissions --remote -c dist/server/wrangler.json
@@ -318,7 +318,7 @@ ships a rotated secret; run Deploy Web after an apply that rotates one.
 The secrets name their repository through `github_repository` in
 `variables.tf` (default `quarry-marketing-site`). To rename the repository,
 rename it on GitHub **first**, then merge the PR that changes that default,
-then dispatch `apply` from main. The provider matches the new name to the
+then dispatch `apply` from `master`. The provider matches the new name to the
 repository ID held in state and updates the four secrets in place, with the
 same values. Planned or applied before the rename, the new name does not
 resolve and the provider plans a replacement instead: the apply deletes the
@@ -349,7 +349,7 @@ throughout, so no Deploy Web run is needed afterwards.
 
 The Worker's runtime secrets are **environment** secrets (`staging`, `production`),
 not repository secrets; the [Worker runtime secrets](#worker-runtime-secrets) table
-lists them. The `production` environment deploys only from `main`.
+lists them. The `production` environment deploys only from `master`.
 
 ### Dependabot secrets
 

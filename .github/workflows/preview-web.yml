@@ -20,7 +20,7 @@ name: Preview Web (PR)
 
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
     paths:
       - 'apps/web/**'
       - 'packages/ui/**'

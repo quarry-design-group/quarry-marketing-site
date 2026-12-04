@@ -23,7 +23,7 @@ Figma **consumes** the tokens; it is not a second source of truth. `pnpm tokens`
 
 1. Install the **Tokens Studio** plugin in the Figma file.
 2. Create a GitHub **fine-grained PAT** with **read-only** access to this repo (Contents: Read) — pull-only sync needs nothing more.
-3. In the plugin: **Settings → Sync providers → Add → GitHub**, then set **Personal Access Token** to your PAT, **Repository** `quarry-design-group/quarry-marketing-site`, **Branch** `main`, **File path** `packages/ui/tokens/figma.tokens.json`.
+3. In the plugin: **Settings → Sync providers → Add → GitHub**, then set **Personal Access Token** to your PAT, **Repository** `quarry-design-group/quarry-marketing-site`, **Branch** `master`, **File path** `packages/ui/tokens/figma.tokens.json`.
 4. **Pull** — the `core` set loads. Then **Styles & Variables → Export to Figma → Variables** creates/updates the Variable collection from the tokens.
 
 **On every token change** thereafter: values change in `tokens.json`, CI regenerates `figma.tokens.json`, and a designer clicks **Pull → Export to Figma** to refresh the Variables — never hand-editing variables in Figma.
