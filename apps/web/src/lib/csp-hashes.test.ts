@@ -36,6 +36,30 @@ describe('collectScriptHashes (strict-CSP script-src pinning)', () => {
     expect(collectScriptHashes(one + one).size).toBe(1);
   });
 
+  it.each([
+    ['a space', '</script >'],
+    ['a newline', '</script\n>'],
+    ['tabs, newlines, and a bare attribute', '</script\t\n bar>'],
+    ['an attribute', '</script foo="bar">'],
+    ['a self-closing slash', '</script/>'],
+    ['upper case', '</SCRIPT>'],
+  ])('ends an inline script at an end tag with %s', (_, endTag) => {
+    // The body ends at the first end tag the HTML tokenizer recognises; a
+    // narrower match would run on to the next `</script>` and hash both.
+    const html = `<script>a()${endTag}<p>between</p><script>b()</script>`;
+    expect(collectScriptHashes(html)).toEqual(new Set([sha256('a()'), sha256('b()')]));
+  });
+
+  it('matches upper- and mixed-case script tags', () => {
+    expect([...collectScriptHashes('<SCRIPT>a()</SCRIPT>')]).toEqual([sha256('a()')]);
+    expect([...collectScriptHashes('<sCrIpT>a()</ScRiPt>')]).toEqual([sha256('a()')]);
+  });
+
+  it('does not end a script at a longer tag name such as </scripts>', () => {
+    const body = 'x = "</scripts>"; y()';
+    expect([...collectScriptHashes(`<script>${body}</script>`)]).toEqual([sha256(body)]);
+  });
+
   it('accumulates into a shared sink across documents', () => {
     const sink = new Set<string>();
     collectScriptHashes('<script>a()</script>', sink);
@@ -53,6 +77,15 @@ describe('collectStyleHashes (strict-CSP style-src pinning)', () => {
   it('hashes style elements regardless of attributes (media, data-*)', () => {
     const hashes = collectStyleHashes('<style media="print">.p{display:none}</style>');
     expect([...hashes]).toEqual([sha256('.p{display:none}')]);
+  });
+
+  it.each([
+    ['a space', '</style >'],
+    ['a newline and an attribute', '</style\nfoo="bar">'],
+    ['upper case', '</STYLE>'],
+  ])('ends a style element at an end tag with %s', (_, endTag) => {
+    const html = `<style>.a{}${endTag}<style>.b{}</style>`;
+    expect(collectStyleHashes(html)).toEqual(new Set([sha256('.a{}'), sha256('.b{}')]));
   });
 
   it('deduplicates identical style blocks across documents via a shared sink', () => {

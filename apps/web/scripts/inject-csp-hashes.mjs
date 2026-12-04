@@ -60,13 +60,18 @@ const cspHash = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').d
  * (`type="application/ld+json"`, import maps, etc.) are not governed by
  * `script-src` and skipped too. The hash is `base64(sha256(text))` over the
  * element's exact text content — byte-identical to what the browser hashes.
+ * Tags match case-insensitively, and an end tag may carry whitespace or
+ * attributes before its `>` (`</script >`, `</SCRIPT\n>`), as the HTML
+ * tokenizer allows; a narrower end-tag match would run the body on to a later
+ * `</script>` and pin the wrong hash. `src/lib/csp-runtime.ts` applies the same
+ * rules at request time.
  *
  * @param {string} html
  * @param {Set<string>} [sink]
  * @returns {Set<string>}
  */
 export function collectScriptHashes(html, sink = new Set()) {
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
   let match;
   while ((match = re.exec(html)) !== null) {
     const [, attrs, body] = match;
@@ -87,14 +92,15 @@ export function collectScriptHashes(html, sink = new Set()) {
 /**
  * Collect CSP source-expression hashes for every inline <style> element in an
  * HTML document, adding them to `sink`. Same exact-text contract as scripts:
- * the hash covers the element's verbatim text content.
+ * the hash covers the element's verbatim text content, with the same
+ * case-insensitive, whitespace- and attribute-tolerant end-tag match.
  *
  * @param {string} html
  * @param {Set<string>} [sink]
  * @returns {Set<string>}
  */
 export function collectStyleHashes(html, sink = new Set()) {
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style\b[^>]*>/gi;
   let match;
   while ((match = re.exec(html)) !== null) sink.add(cspHash(match[1]));
   return sink;

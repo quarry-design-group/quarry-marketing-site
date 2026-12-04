@@ -23,10 +23,13 @@ export async function cspHash(text: string): Promise<string> {
   return `'sha256-${btoa(String.fromCharCode(...digest))}'`;
 }
 
-/** Text of every executable inline <script> (same rules as the build injector). */
+/**
+ * Text of every executable inline <script> (same rules as the build injector,
+ * end tags with whitespace or attributes — `</script >` — included).
+ */
 export function inlineScripts(html: string): string[] {
   const out: string[] = [];
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
     const [, attrs, body] = m;
@@ -46,7 +49,7 @@ export function inlineScripts(html: string): string[] {
 /** Text of every inline <style> element. */
 export function inlineStyles(html: string): string[] {
   const out: string[] = [];
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style\b[^>]*>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) out.push(m[1]);
   return out;

@@ -45,6 +45,27 @@ describe('csp-runtime parity with the build injector', () => {
     expect(new Set(styles)).toEqual(collectStyleHashes(sample));
   });
 
+  it('ends inline scripts and styles at the same end tags as the injector', async () => {
+    const variants = `<script>a()</script ><script>b()</script
+><script>c()</script\t\n bar><script>d()</script foo="bar"><SCRIPT>e()</SCRIPT>
+<script>f = "</scripts>"; g()</script>
+<style>.a{}</style ><style>.b{}</style
+foo="bar"><STYLE>.c{}</STYLE>`;
+    expect(inlineScripts(variants)).toEqual([
+      'a()',
+      'b()',
+      'c()',
+      'd()',
+      'e()',
+      'f = "</scripts>"; g()',
+    ]);
+    expect(inlineStyles(variants)).toEqual(['.a{}', '.b{}', '.c{}']);
+    const scripts = await Promise.all(inlineScripts(variants).map(cspHash));
+    const styles = await Promise.all(inlineStyles(variants).map(cspHash));
+    expect(new Set(scripts)).toEqual(collectScriptHashes(variants));
+    expect(new Set(styles)).toEqual(collectStyleHashes(variants));
+  });
+
   it('hashes with the same encoding as node:crypto', async () => {
     expect(await cspHash("\n  console.log('hi');\n")).toBe(nodeHash("\n  console.log('hi');\n"));
   });
