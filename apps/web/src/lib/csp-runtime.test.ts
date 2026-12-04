@@ -50,8 +50,10 @@ describe('csp-runtime parity with the build injector', () => {
 ><script>c()</script\t\n bar><script>d()</script foo="bar"><SCRIPT>e()</SCRIPT>
 <script>f = "</scripts>"; g()</script>
 <script>h = "</script-x>"; s.indexOf('</script'); i('>')</script>
+<script>j()</script/><script>k = "</script.x>"; l()</script>
 <style>.a{}</style ><style>.b{}</style
-foo="bar"><STYLE>.c{}</STYLE><style>.d{content:"</style-x>"}</style>`;
+foo="bar"><STYLE>.c{}</STYLE><style>.d{content:"</style-x>"}</style>
+<style>.e{}</style/><style>.f{content:"</styles>"}</style><style>.g{content:"</style.x>"}</style><style>.h{content:"</style"}</style>`;
     expect(inlineScripts(variants)).toEqual([
       'a()',
       'b()',
@@ -60,8 +62,19 @@ foo="bar"><STYLE>.c{}</STYLE><style>.d{content:"</style-x>"}</style>`;
       'e()',
       'f = "</scripts>"; g()',
       `h = "</script-x>"; s.indexOf('</script'); i('>')`,
+      'j()',
+      'k = "</script.x>"; l()',
     ]);
-    expect(inlineStyles(variants)).toEqual(['.a{}', '.b{}', '.c{}', '.d{content:"</style-x>"}']);
+    expect(inlineStyles(variants)).toEqual([
+      '.a{}',
+      '.b{}',
+      '.c{}',
+      '.d{content:"</style-x>"}',
+      '.e{}',
+      '.f{content:"</styles>"}',
+      '.g{content:"</style.x>"}',
+      '.h{content:"</style"}',
+    ]);
     const scripts = await Promise.all(inlineScripts(variants).map(cspHash));
     const styles = await Promise.all(inlineStyles(variants).map(cspHash));
     expect(new Set(scripts)).toEqual(collectScriptHashes(variants));

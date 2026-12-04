@@ -60,12 +60,29 @@ const cspHash = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').d
  * (`type="application/ld+json"`, import maps, etc.) are not governed by
  * `script-src` and skipped too. The hash is `base64(sha256(text))` over the
  * element's exact text content — byte-identical to what the browser hashes.
- * Tags match case-insensitively. An end tag is `</script` followed by `>` or
- * by tab, LF, FF, CR or space or `/` and anything up to `>` (`</script >`,
- * `</SCRIPT\n>`), as the HTML tokenizer reads it; `</script-x>` or a bare
- * `</script` in a string stays body text. A narrower match would run the body
- * on to a later `</script>`, a broader one would cut it short; either pins the
- * wrong hash. `src/lib/csp-runtime.ts` applies the same rules at request time.
+ *
+ * End tags (ADR-0015, amendment 2026-12-04). Tag names match
+ * case-insensitively. The body ends at the first `</script` in one of the
+ * end-tag forms the HTML tokenizer recognises, so the hash covers the same
+ * text the browser hashes (the double-escaped `<!--<script` path is not
+ * modelled; see the ADR):
+ *   - `</script>`;
+ *   - `</script` followed by tab, LF, FF, CR, space or `/`, then anything up
+ *     to the next `>`: `</script >`, `</SCRIPT\n>`, `</script/>`,
+ *     `</script foo="bar">`.
+ * `</scripts>`, `</script-x>`, `</script.x>` and a bare `</script` with no
+ * terminator (in a string, say) stay body text. A narrower match would run
+ * the body on to a later `</script>`, a broader one would cut it short; either
+ * pins the wrong hash.
+ *
+ * Constraint: a tag ends at its first `>`. The tokenizer does not end a tag
+ * at a `>` inside a quoted attribute value. On an end tag
+ * (`</script a=">">`) the scan resumes inside the value: the body and its
+ * hash are unaffected, but a `<script` or `<style` after a `>` in the value
+ * would be read as a start tag. On a start tag (`<style media="(width >
+ * 40rem)">`) the body would start early and pin the wrong hash. No template
+ * emits either form. `src/lib/csp-runtime.ts` applies the same patterns at
+ * request time.
  *
  * @param {string} html
  * @param {Set<string>} [sink]

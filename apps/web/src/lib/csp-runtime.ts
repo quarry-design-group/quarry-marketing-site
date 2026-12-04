@@ -24,8 +24,10 @@ export async function cspHash(text: string): Promise<string> {
 }
 
 /**
- * Text of every executable inline <script> (same rules as the build injector,
- * end tags with whitespace or attributes — `</script >` — included).
+ * Text of every executable inline <script>. Same rules and end-tag patterns
+ * as the build injector (`collectScriptHashes`, whose comment lists the
+ * supported end-tag forms and the quoted-`>` constraint; ADR-0015, amendment
+ * 2026-12-04).
  */
 export function inlineScripts(html: string): string[] {
   const out: string[] = [];
