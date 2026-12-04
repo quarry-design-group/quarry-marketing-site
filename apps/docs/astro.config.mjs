@@ -18,7 +18,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/quarry-design-group/quarry.team',
+          href: 'https://github.com/quarry-design-group/quarry-marketing-site',
         },
       ],
       sidebar: [

@@ -7,10 +7,10 @@
   "homepage": "https://quarry.team",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/quarry-design-group/quarry.team.git"
+    "url": "git+https://github.com/quarry-design-group/quarry-marketing-site.git"
   },
   "bugs": {
-    "url": "https://github.com/quarry-design-group/quarry.team/issues"
+    "url": "https://github.com/quarry-design-group/quarry-marketing-site/issues"
   },
   "type": "module",
   "packageManager": "pnpm@10.14.0",

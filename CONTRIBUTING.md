@@ -6,13 +6,13 @@ New to the codebase? Start with [`docs/runbooks/local-development.md`](docs/runb
 
 ## Contribution policy (external readers)
 
-This repository is **source-available, not open source** ([LICENSE](LICENSE)): the code is public to be read, not to be reused, and **we do not accept external pull requests**. That said, eyes are welcome — if you spot a bug on the live site, a docs error, or broken behavior, please [open an issue](https://github.com/quarry-design-group/quarry.team/issues). Security findings go to [`SECURITY.md`](SECURITY.md) (security@quarry.team), never a public issue. Everything below this section describes how **Quarry engineers** work in this repo.
+This repository is **source-available, not open source** ([LICENSE](LICENSE)): the code is public to be read, not to be reused, and **we do not accept external pull requests**. That said, eyes are welcome — if you spot a bug on the live site, a docs error, or broken behavior, please [open an issue](https://github.com/quarry-design-group/quarry-marketing-site/issues). Security findings go to [`SECURITY.md`](SECURITY.md) (security@quarry.team), never a public issue. Everything below this section describes how **Quarry engineers** work in this repo.
 
 ## Prerequisites
 
 - Node `24` LTS (`.nvmrc`; `engines` requires `>= 22.23.4`). Use `nvm use`.
 - pnpm `10.14.0` (pinned via `packageManager`; run `corepack enable`).
-- Write access to `quarry-design-group/quarry.team` (Quarry engineers; external readers can clone and run everything locally without it).
+- Write access to `quarry-design-group/quarry-marketing-site` (Quarry engineers; external readers can clone and run everything locally without it).
 
 ```bash
 pnpm install

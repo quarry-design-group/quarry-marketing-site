@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0013-pre-cutover-staging-and-pr-previews.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0013-pre-cutover-staging-and-pr-previews.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0013-pre-cutover-staging-and-pr-previews.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0013-pre-cutover-staging-and-pr-previews.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/adr/0013-pre-cutover-staging-and-pr-previews.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

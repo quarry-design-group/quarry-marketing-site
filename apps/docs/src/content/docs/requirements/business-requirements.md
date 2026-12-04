@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/brd/business-requirements.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/brd/business-requirements.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/brd/business-requirements.md). Edit there; this page is generated.
+Source of truth: [`docs/brd/business-requirements.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/brd/business-requirements.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted
@@ -72,7 +72,7 @@ The next-gen site is a ground-up rebuild. Its audiences read closely: prospectiv
 - **Stack is decided** (see ADRs): Astro 7 + TypeScript strict; git-based MDX/Zod content; Tailwind v4 on design tokens; prerendered output shipped as a single Cloudflare Worker; Cloudflare D1 data tier for form submissions; Terraform IaC; GitHub Actions CI/CD.
 - **Privacy-first:** no cookie banner, no third-party tracking; personal data confined to the Cloudflare D1 data tier with defined retention: form submissions 36 months after receipt, grievances three years after closure ([data-retention runbook](/runbooks/data-retention/)).
 - **Brand:** "Quarried" design system — Fraunces / Hanken Grotesk / JetBrains Mono; Quarry Blue `#0C53C7`; Stone neutrals; Ember accent.
-- **Repo:** the `quarry-design-group/quarry.team` monorepo (pnpm workspaces) — public and source-available.
+- **Repo:** the `quarry-design-group/quarry-marketing-site` monorepo (pnpm workspaces) — public and source-available.
 - **The site must hold its own quality bar** — it is a public demonstration of our standards.
 
 ## 7. Risks
