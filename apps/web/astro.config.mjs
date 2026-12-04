@@ -9,6 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import { FontaineTransform } from 'fontaine';
 import { rehypeStyleAttrsToClasses } from './src/lib/rehype-style-attrs.ts';
+import { shikiConfig } from './src/lib/code-theme.ts';
 
 const SITE = process.env.SITE_URL ?? 'https://quarry.team';
 
@@ -137,9 +138,12 @@ export default defineConfig({
   session: false,
   trailingSlash: 'never',
   markdown: {
+    // Fenced-code theme: AA contrast for every token colour (src/lib/code-theme.ts).
+    shikiConfig,
     // rehypeStyleAttrsToClasses runs after the Shiki highlighter and moves its
     // per-token style="" attributes (blocked by the strict CSP's style-src-attr)
-    // into one hashed <style> block per document — ADR-0015.
+    // into one hashed <style> block per document — ADR-0015. Keep it last: a
+    // plugin listed after it that writes style attributes is not converted.
     processor: unified({ rehypePlugins: [rehypeImageCredits, rehypeStyleAttrsToClasses] }),
   },
   build: {

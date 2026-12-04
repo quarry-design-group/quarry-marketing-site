@@ -1,5 +1,6 @@
 /**
- * rehype plugin: no `style=""` attribute leaves a rendered markdown body.
+ * rehype plugin: moves the `style=""` attributes in an MDX body's hast into a
+ * hashed `<style>` block.
  *
  * The strict CSP (ADR-0015) hash-pins inline `<style>` elements and allows no
  * style *attributes* (those would need CSP's 'unsafe-hashes' weakening), so a
@@ -9,17 +10,27 @@
  * token span.
  *
  * This plugin runs after the highlighter (MDX applies user rehype plugins after
- * Shiki) and moves each element's declarations into a generated scope class,
- * the same mechanism `style-scope.ts` gives components. The rules go into one
- * `<style>` element per document whose text the postbuild injector hashes
- * like any other inline style. The class is a pure hash of the declarations,
- * so identical input → identical block → a stable CSP hash, and identical
- * declarations share one rule. The block is placed immediately before the
- * top-level node holding the first styled element, so it is parsed before the
- * content it styles.
+ * Shiki and rehype-raw) and moves each hast element's declarations into a
+ * generated scope class, the same mechanism `style-scope.ts` gives components.
+ * The rules go into one `<style>` element per document whose text the
+ * postbuild injector hashes like any other inline style. The class is a pure
+ * hash of the declarations and the rules are sorted by class, so a document's
+ * block depends only on the set of declarations it uses: identical sets give
+ * an identical block and share one CSP hash across documents. The block is
+ * placed immediately before the top-level node holding the first styled
+ * element, so it is parsed before the content it styles.
  *
- * The generated rules are unlayered, so they outrank Tailwind's layered base
- * and component styles the way the original attributes did.
+ * Scope: hast elements only — what the highlighter, other rehype plugins and
+ * raw HTML produce. A `style` prop written as JSX in MDX is an `mdxJsx*` node
+ * and is not converted; the e2e CSP gate (tests/e2e/csp.spec.ts) catches it on
+ * the built page. Rehype plugins registered after this one are not converted
+ * either, so it stays last in `astro.config.mjs`.
+ *
+ * Precedence: each element carries one generated class, so the rules never
+ * compete with each other. They are unlayered and outrank Tailwind's layered
+ * base and component styles, as the attributes did, but not a more specific
+ * unlayered rule: an Astro-scoped `.prose :global(pre)` rule (0,2,1) beats
+ * `.md-s-…` (0,1,0), so `Prose` must not set colour or background on code.
  */
 import { styleScope } from './style-scope';
 
@@ -32,8 +43,16 @@ interface HastNode {
   value?: string;
 }
 
-/** Characters that could end the generated rule or the `<style>` element. */
-const UNSAFE = /[{}<>]/;
+/**
+ * Declarations that cannot move into a generated rule safely: braces and angle
+ * brackets could end the rule or the `<style>` element, and a backslash, a
+ * comment opener/closer or an unbalanced quote could swallow the rules after
+ * it in the block.
+ */
+const isUnsafe = (declarations: string): boolean =>
+  /[{}<>\\]|\/\*|\*\//.test(declarations) ||
+  (declarations.match(/'/g)?.length ?? 0) % 2 === 1 ||
+  (declarations.match(/"/g)?.length ?? 0) % 2 === 1;
 
 /** Class prefix of the generated scope classes ("markdown style"). */
 export const STYLE_ATTR_CLASS_PREFIX = 'md-s';
@@ -50,7 +69,7 @@ const classesOf = (props: Record<string, unknown>): string[] => {
 
 export function rehypeStyleAttrsToClasses() {
   return (tree: HastNode): void => {
-    /** scope class → declarations, in document order (a stable block). */
+    /** scope class → declarations. */
     const rules = new Map<string, string>();
     /** Index of the top-level node that holds the first styled element. */
     let anchor: number | undefined;
@@ -61,9 +80,9 @@ export function rehypeStyleAttrsToClasses() {
         const declarations = String(props.style).trim().replace(/;\s*$/, '').trim();
         delete props.style;
         if (declarations) {
-          if (UNSAFE.test(declarations)) {
+          if (isUnsafe(declarations)) {
             throw new Error(
-              `rehype-style-attrs: <${node.tagName} style="${declarations}"> carries characters ({ } < >) that cannot move into a generated rule; remove the attribute from the content`,
+              `rehype-style-attrs: <${node.tagName} style="${declarations}"> carries characters ({ } < > \\ /* or an unbalanced quote) that cannot move into a generated rule; remove the attribute from the content`,
             );
           }
           const cls = styleScope(STYLE_ATTR_CLASS_PREFIX, declarations);
@@ -86,7 +105,10 @@ export function rehypeStyleAttrsToClasses() {
     tree.children?.forEach((child, index) => walk(child, index));
     if (anchor === undefined || !tree.children) return;
 
-    const css = [...rules].map(([cls, declarations]) => `.${cls}{${declarations}}`).join('');
+    const css = [...rules]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([cls, declarations]) => `.${cls}{${declarations}}`)
+      .join('');
     tree.children.splice(anchor, 0, {
       type: 'element',
       tagName: 'style',

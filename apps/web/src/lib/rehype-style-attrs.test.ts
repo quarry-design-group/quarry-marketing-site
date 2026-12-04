@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { fileURLToPath } from 'node:url';
+import { unified } from '@astrojs/markdown-remark';
 import { rehypeStyleAttrsToClasses } from './rehype-style-attrs';
+import { shikiConfig } from './code-theme';
 import { styleScope } from './style-scope';
 
 /** Minimal hast builders — the plugin only reads type/tagName/properties/children. */
@@ -40,7 +42,8 @@ describe('rehypeStyleAttrsToClasses (no style="" under the strict CSP)', () => {
     expect(pre.properties).toEqual({ className: ['astro-code', preCls] });
     expect(span.properties).toEqual({ className: [spanCls] });
     expect(styleBlocks(tree)).toHaveLength(1);
-    expect(cssOf(tree)).toBe(`.${preCls}{background-color:#24292e}.${spanCls}{color:#F97583}`);
+    const rules = [`.${preCls}{background-color:#24292e}`, `.${spanCls}{color:#F97583}`];
+    expect(cssOf(tree)).toBe(rules.sort().join(''));
   });
 
   it('places the block right before the top-level node holding the first styled element', () => {
@@ -78,6 +81,12 @@ describe('rehypeStyleAttrsToClasses (no style="" under the strict CSP)', () => {
     expect(cssOf(run(doc()))).toBe(cssOf(run(doc())));
   });
 
+  it('depends only on the set of declarations, so documents using the same set share a hash', () => {
+    const a = run(root(el('span', { style: 'color:red' }), el('span', { style: 'color:blue' })));
+    const b = run(root(el('span', { style: 'color:blue' }), el('span', { style: 'color:red' })));
+    expect(cssOf(a)).toBe(cssOf(b));
+  });
+
   it('merges with existing classes under either hast key', () => {
     const a = el('span', { class: 'line token', style: 'color:red' });
     const b = el('span', { className: ['line'], style: 'color:red' });
@@ -100,32 +109,114 @@ describe('rehypeStyleAttrsToClasses (no style="" under the strict CSP)', () => {
     expect(JSON.stringify(run(tree))).toBe(before);
   });
 
-  it('fails the build on declarations that could break out of the rule or the element', () => {
-    for (const style of ['color:red}body{display:none', 'x:</style><script>', 'a:{b}']) {
-      expect(() => run(root(el('p', { style })))).toThrow(/rehype-style-attrs/);
+  it('fails the build on declarations that could break the rule, the block or the element', () => {
+    const unsafe = [
+      'color:red}body{display:none',
+      'x:</style><script>',
+      'a:{b}',
+      'content:x\\',
+      'color:red/*',
+      'color:red*/',
+      "font-family:'Open",
+      'content:"a',
+    ];
+    for (const style of unsafe) {
+      expect(() => run(root(el('p', { style }))), style).toThrow(/rehype-style-attrs/);
     }
+  });
+
+  it('accepts balanced quotes', () => {
+    const p = el('p', { style: 'font-family:\'Fira Code\', "Mono"' });
+    expect(cssOf(run(root(p)))).toContain(`font-family:'Fira Code', "Mono"`);
   });
 });
 
-describe('rehypeStyleAttrsToClasses in the markdown pipeline (after Shiki)', () => {
-  it('a highlighted fenced code block renders with no style attributes', async () => {
-    const processor = await createMarkdownProcessor({
-      rehypePlugins: [rehypeStyleAttrsToClasses],
-    });
-    const { code: html } = await processor.render(
-      "## Setup\n\n```php\ndefine( 'DB_NAME', 'x' );\n```\n",
+/** WCAG relative luminance and contrast ratio of two `#rrggbb` colours. */
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+};
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+
+/** Fenced code in the languages a post is likely to show, comments included. */
+const FIXTURE = [
+  '## Setup',
+  '',
+  '```php',
+  '// Database settings',
+  "define( 'DB_NAME', 'database_name_here' ); /* name */",
+  "$table_prefix = 'wp_'; # prefix",
+  'function f( $x ) { return $x * 2 + 0x1F; }',
+  '```',
+  '',
+  '```ts',
+  '/** Doc comment. */',
+  'export const n: number = 42; // trailing',
+  'class A extends B { private x = `t${n}`; }',
+  '```',
+  '',
+  '```bash',
+  '# comment',
+  'export FOO="bar" && echo $FOO | grep -c 1',
+  '```',
+  '',
+  '```css',
+  '/* comment */',
+  '.a:hover > b { color: red; margin: 1px !important; }',
+  '```',
+  '',
+  '```json',
+  '{ "a": [1, true, null, "s"] }',
+  '```',
+  '',
+  '```html',
+  '<!-- comment --><a href="/x" class="y">z</a>',
+  '```',
+  '',
+].join('\n');
+
+describe('rehypeStyleAttrsToClasses in the MDX pipeline the site builds with', () => {
+  it('a highlighted fenced code block compiles with no style props and a readable theme', async () => {
+    const renderer = await unified({ rehypePlugins: [rehypeStyleAttrsToClasses] })
+      .createMdxRenderer!(
+      {
+        syntaxHighlight: { type: 'shiki', excludeLangs: ['math'] },
+        shikiConfig,
+        gfm: true,
+        smartypants: true,
+      },
+      { optimize: false, srcDir: new URL('../', import.meta.url), sourcemap: false },
     );
-    expect(html).toContain('<pre');
-    expect(html).not.toMatch(/\sstyle=/);
-    const css = html.match(/<style>([^<]*)<\/style>/)?.[1] ?? '';
-    // The theme survives: the <pre> background and at least one token colour.
-    expect(css).toMatch(/\.md-s-[0-9a-z]+\{background-color:#[0-9a-fA-F]{6};color:/);
-    expect(css.match(/\.md-s-[0-9a-z]+\{color:#[0-9a-fA-F]{6}\}/g)?.length).toBeGreaterThan(0);
+    const { code } = await renderer.process(
+      FIXTURE,
+      fileURLToPath(new URL('../content/posts/fixture/index.mdx', import.meta.url)),
+      {},
+    );
+
+    // The compiled component passes no style prop to any element (the
+    // `_components` map names `style: "style"` itself, so it is left out)…
+    expect(code.replace(/const _components = \{[^}]*\};/, '')).not.toMatch(/\bstyle: /);
+    // …and carries exactly one generated block, emitted verbatim via set:html.
+    const blocks = [...code.matchAll(/"set:html": "([^"]*)"/g)].map((m) => m[1]!);
+    expect(blocks).toHaveLength(1);
+    const css = blocks[0]!;
     // Every class the block defines is used, and every md-s class used is defined.
     const defined = new Set(css.match(/md-s-[0-9a-z]+/g));
-    const used = new Set(html.replace(/<style>[^<]*<\/style>/, '').match(/md-s-[0-9a-z]+/g));
+    const used = new Set(code.replace(css, '').match(/md-s-[0-9a-z]+/g));
     expect([...used].sort()).toEqual([...defined].sort());
-    // The block precedes the code it styles.
-    expect(html.indexOf('<style>')).toBeLessThan(html.indexOf('<pre'));
+
+    // The theme survives: the <pre> background and the token colours, and every
+    // token colour holds WCAG AA (4.5:1) on that background (AGENTS.md §7).
+    const bg = css.match(/background-color:(#[0-9a-fA-F]{6})/)?.[1];
+    expect(bg).toBeDefined();
+    const colours = [...css.matchAll(/(?<!-)color:(#[0-9a-fA-F]{6})/g)].map((m) => m[1]!);
+    expect(colours.length).toBeGreaterThan(5);
+    for (const colour of colours) {
+      expect(contrast(colour, bg!), `${colour} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

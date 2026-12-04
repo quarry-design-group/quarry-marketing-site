@@ -72,7 +72,9 @@ const { class: cls } = Astro.props;
   /* Fenced code blocks. Shiki supplies the theme (background and token
      colours, moved out of style="" into a hashed <style> block by
      src/lib/rehype-style-attrs.ts — ADR-0015); this frames the block in the
-     reading column. */
+     reading column. Never set color or background here or on code: this
+     scoped rule outranks the generated .md-s-* classes and would override
+     the theme. */
   .prose :global(pre) {
     margin-block: var(--space-5);
     padding: var(--space-4) var(--space-5);
