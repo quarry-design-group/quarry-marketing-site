@@ -362,6 +362,20 @@ describe('emails', () => {
     expect(m.text).not.toContain(good.description);
   });
 
+  it('the acknowledgment escapes quotes so the origin cannot break out of the href', () => {
+    const m = buildAckEmail(record, `https://x.test/"onmouseover='alert(1)'`);
+    expect(m.html).toContain(
+      `<a href="https://x.test/&quot;onmouseover=&#39;alert(1)&#39;/policies/grievances">`,
+    );
+    expect(m.html).not.toContain(`"onmouseover`);
+  });
+
+  it('the notice HTML-escapes every value, quotes included', () => {
+    const m = buildNotifyEmail({ ...record, ref: `<b>&"'` }, null);
+    expect(m.html).toContain('<strong>Reference:</strong> &lt;b&gt;&amp;&quot;&#39;</p>');
+    expect(m.text).toContain(`Reference: <b>&"'`);
+  });
+
   it('the notice flags quarantine and links the log, without the description', () => {
     const m = buildNotifyEmail(
       { ...record, outcome: 'quarantined', reasons: ['too_fast'] },
