@@ -102,7 +102,7 @@ const isBalanced = (declarations: string): boolean => {
         /url$/i.test(s.slice(0, i)) && !isNameChar(s[i - 4]) && s[next] !== '"' && s[next] !== "'";
       if (unquotedUrl) {
         const end = s.indexOf(')', i + 1);
-        if (end === -1 || /["'(\[\]]/.test(s.slice(i + 1, end))) return false;
+        if (end === -1 || /["'([\]]/.test(s.slice(i + 1, end))) return false;
         i = end;
       } else {
         closers.push(')');
