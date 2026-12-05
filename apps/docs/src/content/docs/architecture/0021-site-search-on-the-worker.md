@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0021-site-search-on-the-worker.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0021-site-search-on-the-worker.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0021-site-search-on-the-worker.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0021-site-search-on-the-worker.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/adr/0021-site-search-on-the-worker.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

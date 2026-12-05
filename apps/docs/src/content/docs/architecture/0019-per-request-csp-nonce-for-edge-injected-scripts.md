@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/adr/0019-per-request-csp-nonce-for-edge-injected-scripts.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/adr/0019-per-request-csp-nonce-for-edge-injected-scripts.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/adr/0019-per-request-csp-nonce-for-edge-injected-scripts.md). Edit there; this page is generated.
+Source of truth: [`docs/adr/0019-per-request-csp-nonce-for-edge-injected-scripts.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/adr/0019-per-request-csp-nonce-for-edge-injected-scripts.md). Edit there; this page is generated.
 :::
 
 - **Status:** Accepted

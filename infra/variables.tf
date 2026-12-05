@@ -76,7 +76,7 @@ variable "github_owner" {
 variable "github_repository" {
   description = "Repository whose deploy environments hold the Worker runtime secrets."
   type        = string
-  default     = "quarry.team"
+  default     = "quarry-marketing-site"
 }
 
 variable "deploy_environments" {
