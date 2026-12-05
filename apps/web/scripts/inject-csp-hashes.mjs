@@ -61,12 +61,35 @@ const cspHash = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').d
  * `script-src` and skipped too. The hash is `base64(sha256(text))` over the
  * element's exact text content — byte-identical to what the browser hashes.
  *
+ * End tags (ADR-0015, amendment 2026-12-04). Tag names match
+ * case-insensitively. The body ends at the first `</script` in one of the
+ * end-tag forms the HTML tokenizer recognises, so the hash covers the same
+ * text the browser hashes (the double-escaped `<!--<script` path is not
+ * modelled; see the ADR):
+ *   - `</script>`;
+ *   - `</script` followed by tab, LF, FF, CR, space or `/`, then anything up
+ *     to the next `>`: `</script >`, `</SCRIPT\n>`, `</script/>`,
+ *     `</script foo="bar">`.
+ * `</scripts>`, `</script-x>`, `</script.x>` and a bare `</script` with no
+ * terminator (in a string, say) stay body text. A narrower match would run
+ * the body on to a later `</script>`, a broader one would cut it short; either
+ * pins the wrong hash.
+ *
+ * Constraint: a tag ends at its first `>`. The tokenizer does not end a tag
+ * at a `>` inside a quoted attribute value. On an end tag
+ * (`</script a=">">`) the scan resumes inside the value: the body and its
+ * hash are unaffected, but a `<script` or `<style` after a `>` in the value
+ * would be read as a start tag. On a start tag (`<style media="(width >
+ * 40rem)">`) the body would start early and pin the wrong hash. No template
+ * emits either form. `src/lib/csp-runtime.ts` applies the same patterns at
+ * request time.
+ *
  * @param {string} html
  * @param {Set<string>} [sink]
  * @returns {Set<string>}
  */
 export function collectScriptHashes(html, sink = new Set()) {
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script(?:[\t\n\f\r /][^>]*)?>/gi;
   let match;
   while ((match = re.exec(html)) !== null) {
     const [, attrs, body] = match;
@@ -87,14 +110,15 @@ export function collectScriptHashes(html, sink = new Set()) {
 /**
  * Collect CSP source-expression hashes for every inline <style> element in an
  * HTML document, adding them to `sink`. Same exact-text contract as scripts:
- * the hash covers the element's verbatim text content.
+ * the hash covers the element's verbatim text content, with the same
+ * case-insensitive, whitespace- and attribute-tolerant end-tag match.
  *
  * @param {string} html
  * @param {Set<string>} [sink]
  * @returns {Set<string>}
  */
 export function collectStyleHashes(html, sink = new Set()) {
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style(?:[\t\n\f\r /][^>]*)?>/gi;
   let match;
   while ((match = re.exec(html)) !== null) sink.add(cspHash(match[1]));
   return sink;

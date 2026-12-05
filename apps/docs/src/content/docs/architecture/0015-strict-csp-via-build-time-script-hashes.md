@@ -11,7 +11,7 @@ sidebar:
 Source of truth: [`docs/adr/0015-strict-csp-via-build-time-script-hashes.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/adr/0015-strict-csp-via-build-time-script-hashes.md). Edit there; this page is generated.
 :::
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-04 (end-tag forms the hash collectors accept, see [Amendment](#amendment-2026-12-04-end-tag-forms-the-hash-collectors-accept))
 - **Date:** 2026-07-12
 - **Deciders:** Engineering, Security
 
@@ -184,4 +184,18 @@ contains no `unsafe-*`, and that served HTML ships no `style=""` attributes.
 - **Patching cobe (pnpm patch) to remove its stylesheet injection.** Total, but
   adds patch-maintenance for a constant, harmless string; two documented
   static hashes achieve the same containment with less machinery.
+
+## Amendment (2026-12-04): end-tag forms the hash collectors accept
+
+**Context.** The collectors find each inline `<script>` and `<style>` with a regular expression, and the hash covers the text between the start tag and the end tag. The end-tag pattern was the literal `</script>` (`</style>`). The HTML tokenizer also ends script data at `</script` followed by whitespace or `/` and anything up to `>`, in any case. A body closed by `</script >` therefore ran on to the next literal `</script>`, and the pinned hash did not match what the browser runs. CodeQL reported the pattern as `js/bad-tag-filter`. On-demand routes ([ADR 0017](/architecture/0017-stakeholder-grievance-intake/)) fill the same CSP at request time with `apps/web/src/lib/csp-runtime.ts`, which carried its own copy of the pattern.
+
+**Decision.**
+
+- **Supported end tags.** Tag names match case-insensitively. A body ends at the first `</script` (`</style`) that is followed by `>`, or by tab, LF, FF, CR, space or `/` and then anything up to the next `>`: `</script>`, `</script >`, `</SCRIPT` + newline + `>`, `</script/>`, `</script foo="bar">`. These are the terminators the tokenizer's "script data end tag name" state (and, for `<style>`, its "RAWTEXT end tag name" state) accepts. `</scripts>`, `</script-x>`, `</script.x>` and a bare `</script` with no terminator, inside a string for example, stay body text, as they do in the browser. One tokenizer path is not modelled: after an unbalanced `<!--<script` inside a script, the browser's double-escaped state reads past the next `</script>`, while the pattern ends there. A page with that text is already broken, so it is outside the contract.
+- **One matcher, two places.** `inject-csp-hashes.mjs` (build, static HTML) and `csp-runtime.ts` (Worker, on-demand HTML) use the same patterns. `csp-runtime.test.ts` runs a fixture of every form listed above, and the `</style` counterparts, through both and asserts the same bodies and identical hash sets; `csp-hashes.test.ts` pins each form on the build collector.
+- **Known constraint: a `>` inside a quoted attribute value.** The pattern ends a tag at the first `>`. The tokenizer parses attributes and does not end a tag at a `>` inside a quoted value. On an end tag (`</script a=">">`) the collectors then resume scanning inside the attribute value: the body and its hash are still correct, but a `<script` or `<style` written after a `>` in that value would be read as a start tag. That adds a hash for text the browser never runs, and can pair with a later element's end tag, so that element's hash is missed. Attributes on an end tag are a parse error (`end-tag-with-attributes`), and no template emits one. The same limit applies to start tags, and there it is more plausible, because a quoted attribute value may legally hold a raw `>`: `<style media="(width > 40rem)">` would end the start tag early and pin the wrong body. None of the 851 `<script>` and `<style>` start tags in the current build has a `>` in an attribute value, and `set:html` output is either escaped (search results) or written by the site's authors. The matcher is not extended to parse attributes.
+
+**Consequences.** Every end-tag form the site can emit, and every form above, pins the hash of exactly the text the browser runs, on static and on-demand pages alike. A change to either copy of the pattern that alters how one of the listed forms is read fails the parity test. The built `_headers` and `404.html` are byte-identical to the output of the previous pattern, because the site's HTML uses only `</script>` and `</style>`. Input that hits the quoted-`>` constraint is outside the contract and can fail in two directions. A missed hash blocks an element the browser runs, and the e2e CSP gate reports it as a violation on the routes it covers. An extra hash allows only the exact text it was computed from, and no gate reports it.
+
+**Alternatives considered.** _An HTML parser (parse5 or `HTMLRewriter`) instead of a regular expression:_ exact for every input, but it adds a build dependency to the injector and a second code path in the Worker for a case the site never produces. Rejected. _Extend the pattern to skip quoted attribute values:_ closes the constraint without a parser, at the cost of a pattern that is harder to read and keep in step across two files, again for input no template emits. Rejected. _Keep the literal `</script>`:_ leaves the hash wrong for valid HTML and the CodeQL alerts open. Rejected.
 
