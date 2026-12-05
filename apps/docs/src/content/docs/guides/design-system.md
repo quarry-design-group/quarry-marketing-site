@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/guides/design-system.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/guides/design-system.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/guides/design-system.md). Edit there; this page is generated.
+Source of truth: [`docs/guides/design-system.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/guides/design-system.md). Edit there; this page is generated.
 :::
 
 "Quarried" is Quarry's design system — **warm-serious editorial**. This guide covers how to use it: tokens, type, color, and components. The values are owned by design tokens ([ADR 0003](/architecture/0003-design-tokens-single-source-of-truth/)) and consumed through Tailwind v4 ([ADR 0007](/architecture/0007-styling-tailwind-v4-plus-tokens/)).
@@ -34,7 +34,7 @@ Figma **consumes** the tokens; it is not a second source of truth. `pnpm tokens`
 
 1. Install the **Tokens Studio** plugin in the Figma file.
 2. Create a GitHub **fine-grained PAT** with **read-only** access to this repo (Contents: Read) — pull-only sync needs nothing more.
-3. In the plugin: **Settings → Sync providers → Add → GitHub**, then set **Personal Access Token** to your PAT, **Repository** `quarry-design-group/quarry.team`, **Branch** `master`, **File path** `packages/ui/tokens/figma.tokens.json`.
+3. In the plugin: **Settings → Sync providers → Add → GitHub**, then set **Personal Access Token** to your PAT, **Repository** `quarry-design-group/quarry-marketing-site`, **Branch** `master`, **File path** `packages/ui/tokens/figma.tokens.json`.
 4. **Pull** — the `core` set loads. Then **Styles & Variables → Export to Figma → Variables** creates/updates the Variable collection from the tokens.
 
 **On every token change** thereafter: values change in `tokens.json`, CI regenerates `figma.tokens.json`, and a designer clicks **Pull → Export to Figma** to refresh the Variables — never hand-editing variables in Figma.

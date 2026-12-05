@@ -23,10 +23,15 @@ export async function cspHash(text: string): Promise<string> {
   return `'sha256-${btoa(String.fromCharCode(...digest))}'`;
 }
 
-/** Text of every executable inline <script> (same rules as the build injector). */
+/**
+ * Text of every executable inline <script>. Same rules and end-tag patterns
+ * as the build injector (`collectScriptHashes`, whose comment lists the
+ * supported end-tag forms and the quoted-`>` constraint; ADR-0015, amendment
+ * 2026-12-04).
+ */
 export function inlineScripts(html: string): string[] {
   const out: string[] = [];
-  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script(?:[\t\n\f\r /][^>]*)?>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
     const [, attrs, body] = m;
@@ -46,7 +51,7 @@ export function inlineScripts(html: string): string[] {
 /** Text of every inline <style> element. */
 export function inlineStyles(html: string): string[] {
   const out: string[] = [];
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /<style\b[^>]*>([\s\S]*?)<\/style(?:[\t\n\f\r /][^>]*)?>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) out.push(m[1]);
   return out;

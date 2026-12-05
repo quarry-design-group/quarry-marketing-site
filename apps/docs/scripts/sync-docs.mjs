@@ -24,7 +24,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '../../..');
 const docsRoot = join(repoRoot, 'docs');
 const outRoot = join(repoRoot, 'apps/docs/src/content/docs');
-const GH_BLOB = 'https://github.com/quarry-design-group/quarry.team/blob/master';
+const GH_BLOB = 'https://github.com/quarry-design-group/quarry-marketing-site/blob/master';
 
 // Sections of `docs/` to project, and where each lands under content/docs.
 // ADRs flatten into `architecture/` alongside a generated `architecture/index`.

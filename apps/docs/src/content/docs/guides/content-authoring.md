@@ -8,7 +8,7 @@ sidebar:
 <!-- GENERATED from docs/guides/content-authoring.md — do not edit. Run: pnpm --filter @quarry/docs sync -->
 
 :::note[Mirrored doc]
-Source of truth: [`docs/guides/content-authoring.md`](https://github.com/quarry-design-group/quarry.team/blob/master/docs/guides/content-authoring.md). Edit there; this page is generated.
+Source of truth: [`docs/guides/content-authoring.md`](https://github.com/quarry-design-group/quarry-marketing-site/blob/master/docs/guides/content-authoring.md). Edit there; this page is generated.
 :::
 
 Reference for authoring case studies and blog posts as MDX in the git-based content collections ([ADR 0004](/architecture/0004-git-based-content-collections/)). For the _workflow_ (git-CMS vs MDX, publishing), see [`../runbooks/content-editing.md`](/runbooks/content-editing/).
