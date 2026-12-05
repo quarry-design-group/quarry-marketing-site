@@ -316,6 +316,7 @@ Add `wide` when the table has more than two columns or its rows are long: the bo
 - Don't commit oversized images — keep them within the budget (the pre-commit hook and `pnpm images:fix` normalize staged images).
 - Don't change a published slug without a redirect.
 - Don't hardcode brand colors/spacing in MDX — use components/tokens.
+- Don't write `style=""` attributes in MDX. The strict CSP blocks them ([ADR 0015](/architecture/0015-strict-csp-via-build-time-script-hashes/)). Fenced code blocks are fine: the build moves the highlighter's colors into a hashed style block, and `Prose` frames the block. The e2e CSP gate checks every built page for style attributes and violations.
 - Don't ship `draft: true` content expecting it to appear (it's excluded from build, sitemap, and search).
 - Don't rely on frontmatter fields the schema doesn't define: Zod silently strips unknown keys, so they do nothing (no build error, but no effect either). Missing or malformed **required** fields do fail the build.
 

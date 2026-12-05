@@ -2,10 +2,10 @@
 /**
  * Prose — the reading column for rendered MDX bodies: posts, cases, roles,
  * and policies. It owns the descendant rules for content the templates do not
- * author (headings, paragraphs, images, links, photo credits, pullquotes), so
- * every long-form template renders the same typography. The list rhythm sits
- * in global.css beside the base list-marker rules. Layout (width, margins,
- * text size) stays with the caller via `class`.
+ * author (headings, paragraphs, images, links, photo credits, pullquotes, code
+ * blocks), so every long-form template renders the same typography. The list
+ * rhythm sits in global.css beside the base list-marker rules. Layout (width,
+ * margins, text size) stays with the caller via `class`.
  */
 interface Props {
   class?: string;
@@ -18,6 +18,10 @@ const { class: cls } = Astro.props;
 </div>
 
 <style>
+  /* Tailwind's theme for the @apply below. @reference emits nothing; the
+     @apply brings its own @property for the border style. */
+  @reference '../styles/global.css';
+
   /* Residual: rendered markdown body — descendants aren't addressable as utilities. */
   /* Heading ladder: one type token per level above the text-lg body copy
      (title 4xl → h2 3xl → h3 2xl → h4 xl), with more space above a heading
@@ -68,6 +72,23 @@ const { class: cls } = Astro.props;
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  /* Fenced code blocks. Shiki supplies the theme (background and token
+     colours, moved out of style="" into a hashed <style> block by
+     src/lib/rehype-style-attrs.ts — ADR-0015); this frames the block in the
+     reading column. The border keeps the block's edge visible where the
+     theme background sits close to the page's (the dark palette). It is the
+     blog hero image's frame, `border border-(--color-border)`, applied here
+     because the rendered pre cannot carry utility classes. Never set color or
+     background here or on code: this scoped rule outranks the generated
+     .md-s-* classes and would override the theme. */
+  .prose :global(pre) {
+    @apply border border-(--color-border);
+    margin-block: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+    line-height: 1.7;
   }
   /* Blockquotes presented as pullquotes. */
   .prose :global(blockquote) {
