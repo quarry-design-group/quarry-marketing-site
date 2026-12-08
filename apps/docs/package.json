@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
@@ -30,6 +30,6 @@
     "@emnapi/runtime": "^1.11.3",
     "@types/node": "^24",
     "typescript": "^6.0.3",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   }
 }
