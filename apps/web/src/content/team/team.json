@@ -209,17 +209,6 @@
     "bio": "Senior QA engineer who builds the test discipline and automation that lets teams ship quickly without trading away reliability."
   },
   {
-    "id": "hasan-nadeem",
-    "name": "Hasan Nadeem",
-    "role": "Senior Software Engineer",
-    "location": "Mississauga, Canada",
-    "avatar": "./avatars/hasan-nadeem.jpg",
-    "lat": 43.6,
-    "lng": -79.6,
-    "order": 27,
-    "bio": "Senior software engineer near Toronto who moves easily between Rails and React product work and the Go, Docker, and Kubernetes layers beneath it."
-  },
-  {
     "id": "aliasgar-bharmal",
     "name": "Aliasgar Bharmal",
     "role": "Senior Software Engineer",
